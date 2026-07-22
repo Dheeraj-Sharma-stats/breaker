@@ -1,0 +1,9 @@
+# These match the fixed company environment this bundle was built and tested against.
+# No installation/version changes needed — listed here for reference only.
+streamlit==1.58.0
+pandas==2.2.3
+numpy==2.3.5
+scikit-learn==1.7.2
+joblib==1.5.2
+plotly==6.3.0
+imbalanced-learn>=0.12
