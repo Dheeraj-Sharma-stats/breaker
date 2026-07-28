@@ -1,5 +1,5 @@
 """
-TPDDL 33kV & Above Breaker Trip Risk Assessment System (v5)
+TPDDL 33kV & Above Breaker Trip Risk Assessment System (v6)
 
 Predicts, for every breaker/feeder in the roster, the probability of an unplanned
 BREAK DOWN (BD) trip in the next 4 weeks. Supply Failure events are excluded from
@@ -9,6 +9,11 @@ roster, PTW planned-maintenance records, and real IMD weather data.
 
 No manual feature entry needed — every model input is auto-computed from the bundled
 historical panel as of the latest available data week.
+
+v6: updated to the retrained model_bundle_breaker.joblib (new dataset/mapping pass).
+Added a fault-category pie chart under the risk gauge on the Substation -> Breaker
+Lookup tab, showing the historical mix of causes behind past BREAK DOWN trips.
+Everything else — layout, dropdowns, mappings, workflow — is unchanged from v5.
 """
 
 import os
@@ -48,6 +53,44 @@ ROSTER = BUNDLE["panel_roster"].copy()
 TOPK_TABLE = BUNDLE["topk_table"].copy()
 
 LATEST_WEEK = PANEL_LATEST["WEEK"].max()
+
+# =====================================================================================
+# LOAD FAULT-CATEGORY LOOKUP (historical reason breakdown, for the pie chart on Tab 2)
+# =====================================================================================
+@st.cache_data
+def load_fault_lookup():
+    path = os.path.join(BASE, "fault_category_lookup.csv")
+    if not os.path.exists(path):
+        return pd.DataFrame(columns=["LEVEL", "KEY", "FAULT_CATEGORY", "COUNT"])
+    return pd.read_csv(path)
+
+FAULT_LOOKUP = load_fault_lookup()
+
+def get_fault_breakdown(breaker_id, substation_display, min_events=3):
+    """
+    Historical fault-category mix behind past BREAK DOWN trips, tiered so the
+    chart always has enough events to be meaningful:
+      1) this breaker specifically, if it has >= min_events matched events
+      2) else this substation (all its breakers combined)
+      3) else the system-wide mix across all matched trip events
+    Returns (level_label, dataframe[FAULT_CATEGORY, COUNT]) or (None, empty df).
+    """
+    if FAULT_LOOKUP.empty:
+        return None, FAULT_LOOKUP
+
+    brk = FAULT_LOOKUP[(FAULT_LOOKUP["LEVEL"] == "breaker") & (FAULT_LOOKUP["KEY"] == breaker_id)]
+    if brk["COUNT"].sum() >= min_events:
+        return "this breaker", brk[["FAULT_CATEGORY", "COUNT"]]
+
+    sub = FAULT_LOOKUP[(FAULT_LOOKUP["LEVEL"] == "substation") & (FAULT_LOOKUP["KEY"] == substation_display)]
+    if not sub.empty:
+        return "this substation (all breakers, not enough breaker-level history)", sub[["FAULT_CATEGORY", "COUNT"]]
+
+    sysw = FAULT_LOOKUP[FAULT_LOOKUP["LEVEL"] == "system"]
+    if not sysw.empty:
+        return "system-wide (no matched fault history at this substation)", sysw[["FAULT_CATEGORY", "COUNT"]]
+
+    return None, FAULT_LOOKUP.iloc[0:0]
 
 # score every breaker as of the latest available week
 @st.cache_data
@@ -238,6 +281,36 @@ with tab2:
         for i, (col, (lbl, fmt)) in enumerate(feat_display.items()):
             with fcols[i % 4]:
                 st.markdown(f'<div class="metric-chip"><div class="val">{fmt.format(row[col])}</div><div class="lbl">{lbl}</div></div>', unsafe_allow_html=True)
+
+        st.markdown("##### Likely fault-category reasons (from historical BREAK DOWN trips)")
+        fault_level, fault_data = get_fault_breakdown(row["BREAKER_ID"], row["SUBSTATION_DISPLAY"])
+        if fault_level is None or fault_data.empty:
+            st.info("No matched historical fault-category records are available to build this breakdown yet.")
+        else:
+            fault_data = fault_data.groupby("FAULT_CATEGORY", as_index=False)["COUNT"].sum().sort_values("COUNT", ascending=False)
+            TOP_N = 7
+            if len(fault_data) > TOP_N:
+                head = fault_data.iloc[:TOP_N]
+                tail_sum = fault_data.iloc[TOP_N:]["COUNT"].sum()
+                fault_data = pd.concat([head, pd.DataFrame([{"FAULT_CATEGORY": "Other categories", "COUNT": tail_sum}])], ignore_index=True)
+            pc1, pc2 = st.columns([2, 1])
+            with pc1:
+                fig_fault = px.pie(
+                    fault_data, names="FAULT_CATEGORY", values="COUNT", hole=0.35,
+                    color_discrete_sequence=px.colors.sequential.Blues_r[:len(fault_data)] + [SUBTEXT],
+                )
+                fig_fault.update_traces(textinfo="percent+label", textposition="outside")
+                fig_fault.update_layout(height=340, showlegend=False, margin=dict(l=10, r=10, t=10, b=10))
+                st.plotly_chart(fig_fault, width='stretch')
+            with pc2:
+                st.markdown(f"""
+                <div class="card" style="font-size:13px; color:{SUBTEXT};">
+                Based on <b>{int(fault_data['COUNT'].sum())}</b> historical BREAK DOWN trip record(s), matched
+                to <b>{fault_level}</b>.<br><br>
+                This reflects the mix of causes seen <i>historically</i> — it is not a per-prediction
+                cause attribution from the model itself.
+                </div>
+                """, unsafe_allow_html=True)
 
 # =====================================================================================
 # TAB 3 — TRENDS
