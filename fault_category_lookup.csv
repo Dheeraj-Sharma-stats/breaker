@@ -1,530 +1,745 @@
 LEVEL,KEY,FAULT_CATEGORY,COUNT
-breaker,A 21 NARIANA || REWARI LINE,Cable fault,1
-breaker,A 7 NARELA || AIR KHAMPUR CKT,Cable fault,1
-breaker,A 7 NARELA || AIR KHAMPUR CKT,Other,1
+breaker,A 21 NARIANA || REWARI LINE,Cable Fault,1
+breaker,A 7 NARELA || 1 C NARELA CKT 2 DTL,Bus Fault At Dtl End,1
+breaker,A 7 NARELA || AIR KHAMPUR CKT,Cable Joint Failure,2
 breaker,A 7 NARELA || DSIDC 1 CKT 1,Birdage,1
-breaker,A 7 NARELA || DSIDC 1 CKT 2,External item fault,1
-breaker,AIR KHAM PUR || RG 5 CKT,Other,2
-breaker,AIR KHAM PUR || TIGIPUR CKT,Cable damaged by external agency,1
-breaker,AIR KHAM PUR || TIGIPUR CKT,Cable fault,1
-breaker,AIR KHAM PUR || TIGIPUR CKT,Other,2
-breaker,ASHOK VIHAR || GULABI BAGH CKT,Animal electrocution,2
-breaker,ASHOK VIHAR || GULABI BAGH CKT,TRANSIENT,1
-breaker,ASHOK VIHAR || WAZIRPUR 3 CKT 2,TRANSIENT,1
-breaker,ASHOK VIHAR || WAZIRPUR 3 CKT 3,External item fault,2
-breaker,AZADPUR || GTK CKT 1,Animal electrocution,1
+breaker,A 7 NARELA || DSIDC 1 CKT 2,External Object,1
+breaker,AIR KHAM PUR || RG 5 CKT,Other,1
+breaker,AIR KHAM PUR || RG 5 CKT,Transient,1
+breaker,AIR KHAM PUR || TIGIPUR CKT,Cable Damaged By External Agency,3
+breaker,AIR KHAM PUR || TIGIPUR CKT,Cable Joint Damaged,1
+breaker,ASHOK VIHAR || GULABI BAGH CKT,Animal Electrocution,3
+breaker,ASHOK VIHAR || WAZIRPUR 3 CKT 2,Transient,1
+breaker,ASHOK VIHAR || WAZIRPUR 3 CKT 3,External Item Fault,2
+breaker,AZADPUR || GTK CKT 1,Animal Electrocution,1
 breaker,AZADPUR || GTK CKT 1,Birdage,1
-breaker,AZADPUR || GTK CKT 1,Cable fault,3
-breaker,AZADPUR || GTK CKT 2,Animal electrocution,1
-breaker,AZADPUR || GTK CKT 2,Cable damaged by external agency,1
-breaker,AZADPUR || GTK CKT 2,Cable fault,1
+breaker,AZADPUR || GTK CKT 1,Cable Damaged,1
+breaker,AZADPUR || GTK CKT 1,Cable Fault,1
+breaker,AZADPUR || GTK CKT 1,Cable Joint Failure,1
+breaker,AZADPUR || GTK CKT 2,Animal Electrocution,1
+breaker,AZADPUR || GTK CKT 2,Cable Damaged By External Agency,1
+breaker,AZADPUR || GTK CKT 2,Cable Joint Failure,1
 breaker,BAWANA 1 PH2 || 220 BAWANA CKT 1 DTL,Other,1
 breaker,BAWANA 1 PH2 || 220 BAWANA CKT 2 DTL,Other,1
 breaker,BAWANA 1 PH2 || DSIDC 2 NRL CKT 1,Birdage,1
-breaker,BAWANA 1 PH2 || DSIDC 2 NRL CKT 1,Cable fault,1
-breaker,BAWANA 1 PH2 || DSIDC 2 NRL CKT 1,TRANSIENT,1
-breaker,BAWANA 1 PH2 || DSIDC 2 NRL CKT 2,Birdage,1
-breaker,BAWANA 1 PH2 || DSIDC 2 NRL CKT 2,Cable outdoor faulty,1
-breaker,BAWANA 1 PH2 || DSIDC 2 NRL CKT 2,Other,3
-breaker,BAWANA 1 || BAWANA 7,Animal electrocution,1
+breaker,BAWANA 1 PH2 || DSIDC 2 NRL CKT 1,Cable Fault,1
+breaker,BAWANA 1 PH2 || DSIDC 2 NRL CKT 1,Transient,1
+breaker,BAWANA 1 PH2 || DSIDC 2 NRL CKT 2,Cable Fault,1
+breaker,BAWANA 1 PH2 || DSIDC 2 NRL CKT 2,Cable Termination Failure,1
+breaker,BAWANA 1 PH2 || DSIDC 2 NRL CKT 2,End Termination Failure,1
+breaker,BAWANA 1 PH2 || DSIDC 2 NRL CKT 2,External Object,1
+breaker,BAWANA 1 PH2 || DSIDC 2 NRL CKT 2,Other,1
 breaker,BAWANA 1 || BAWANA 7,Other,1
-breaker,BAWANA 1 || BCWW CKT 1,Birdage,1
+breaker,BAWANA 1 || BAWANA 7,Snake Electrocution,1
+breaker,BAWANA 1 || BCWW CKT 1,External Object,1
 breaker,BAWANA 1 || BCWW CKT 2,Other,1
-breaker,BAWANA 7 || BAWANA 1,External item fault,1
-breaker,BAWANA 7 || BAWANA 1,TRANSIENT,1
-breaker,BAWANA 7 || BAWANA CKT 1,Birdage,1
+breaker,BAWANA 7 || BAWANA 1,External Object,1
+breaker,BAWANA 7 || BAWANA 1,Transient,1
+breaker,BAWANA 7 || BAWANA CKT 1,External Object,1
 breaker,BAWANA 7 || BAWANA CKT 1,Other,1
-breaker,BAWANA 7 || BAWANA CKT 2,BUS PT Fault,1
-breaker,BAWANA 7 || BAWANA CKT 2,Other,2
+breaker,BAWANA 7 || BAWANA CKT 2,Bus Pt Fault,1
+breaker,BAWANA 7 || BAWANA CKT 2,Cable Termination Failure,1
+breaker,BAWANA 7 || BAWANA CKT 2,Other,1
 breaker,BHALSWA 2 || BURARI CKT 1,Other,1
-breaker,BHALSWA || BHALSWA 2 CKT 1,External item fault,2
-breaker,BHALSWA || BHALSWA 2 CKT 2,Cable fault,2
-breaker,BURARI || BHALSWA 2 CKT 2,Other,1
+breaker,BHALSWA || BHALSWA 2 CKT 1,External Item Fault,2
+breaker,BHALSWA || BHALSWA 2 CKT 2,Cable Fault,2
+breaker,BURARI || BHALSWA 2 CKT 2,Cb Mechanism Issue/Wrong Operation At Dtl Psc End,1
 breaker,CIVIL LINE || 5 MVA PTR 2,Other,1
-breaker,CIVIL LINE || DIFR CKT,Birdage,1
-breaker,DIFR || BUS SECTION 2,Other,1
-breaker,DIFR || INDIRA VIHAR CKT,Animal electrocution,2
+breaker,CIVIL LINE || DIFR CKT,External Object,1
+breaker,DIFR || BUS SECTION 2,Relay Faulty,1
+breaker,DIFR || INDIRA VIHAR CKT,Animal Electrocution,2
 breaker,DSIDC NARELA 1 || RAILWAY CKT 1,Other,1
-breaker,DSIDC NARELA 1 || RAILWAY CKT 1,TRANSIENT,1
+breaker,DSIDC NARELA 1 || RAILWAY CKT 1,Transient,1
 breaker,DSIDC NARELA 1 || RAILWAY CKT 2,Birdage,1
-breaker,DSIDC NARELA 1 || RAILWAY CKT 2,Cable fault,1
-breaker,DSIDC NARELA 1 || RAILWAY CKT 2,External item fault,1
+breaker,DSIDC NARELA 1 || RAILWAY CKT 2,Cable Fault,1
+breaker,DSIDC NARELA 1 || RAILWAY CKT 2,External Item Fault,1
 breaker,DSIDC NARELA 1 || RAILWAY CKT 2,Other,1
-breaker,DSIDC NARELA 1 || RAILWAY CKT 2,TRANSIENT,1
-breaker,DSIDC NARELA 2 || 1 C BAWANA 1 PHASE 2 CKT 2,kite String fell on line,1
-breaker,DSIDC NARELA 2 || DSIDC 1 CKT 1,Birdage,1
-breaker,DSIDC NARELA 2 || DSIDC 1 CKT 1,TRANSIENT,1
+breaker,DSIDC NARELA 1 || RAILWAY CKT 2,Transient,1
+breaker,DSIDC NARELA 2 || 1 C BAWANA 1 PHASE 2 CKT 2,Kite String Fell On Line,1
+breaker,DSIDC NARELA 2 || DSIDC 1 CKT 1,Analysis Pending,1
+breaker,DSIDC NARELA 2 || DSIDC 1 CKT 1,External Object,1
 breaker,DSIDC NARELA 2 || DSIDC 1 CKT 2,Birdage,1
-breaker,DSIDC NARELA 2 || DSIDC 1 CKT 2,Other,1
-breaker,DTC KANJHAWALA EV || GHEVRA SAVDA CKT 1,TRANSIENT,1
-breaker,DTC KANJHAWALA EV || GHEVRA SAVDA CKT 2,Other,1
-breaker,ESI BASAI DARAPUR || ESI HOSPITAL OUTGOING 1,Other,3
+breaker,DSIDC NARELA 2 || DSIDC 1 CKT 2,Transient,1
+breaker,DTC KANJHAWALA EV || GHEVRA SAVDA CKT 1,Transient,1
+breaker,DTC KANJHAWALA EV || GHEVRA SAVDA CKT 2,External Object,1
+breaker,ESI BASAI DARAPUR || ESI HOSPITAL OUTGOING 1,Other,2
 breaker,ESI BASAI DARAPUR || ESI HOSPITAL OUTGOING 2,Other,2
 breaker,ESI BASAI DARAPUR || SUDERSHAN PARK CKT,Moisture,1
-breaker,GULABI BAGH || ASHOK VIHAR CKT,Animal electrocution,1
-breaker,GULABI BAGH || SUBZI MANDI DTL,Animal electrocution,1
-breaker,HAIDER PUR || 1 C SMB CKT 2,LA Faulty/Flash,1
-breaker,HAIDER PUR || BUS SECTION,Animal electrocution,2
-breaker,HAIDER PUR || BUS SECTION,LA Faulty/Flash,1
-breaker,IFC NARELA || BADLI CKT 1,Other,2
-breaker,IFC NARELA || BADLI CKT 1,TRANSIENT,2
-breaker,IFC NARELA || BADLI CKT 2,Animal electrocution,1
-breaker,IFC NARELA || BADLI CKT 2,Insulator Flashed/damaged,1
-breaker,IFC NARELA || BADLI CKT 2,TRANSIENT,4
-breaker,INDRA VIHAR || 1 C GOPALPUR CKT 2 DTL,Conductor snapped,1
+breaker,GULABI BAGH || ASHOK VIHAR CKT,Animal Electrocution,1
+breaker,GULABI BAGH || SUBZI MANDI DTL,Animal Electrocution,1
+breaker,HAIDER PUR || 1 C SMB CKT 2,La Faulty/Flash,1
+breaker,HAIDER PUR || BUS SECTION,Animal Electrocution,1
+breaker,HAIDER PUR || BUS SECTION,La Faulty/Flash,1
+breaker,HAIDER PUR || BUS SECTION,Snake Electrocution,1
+breaker,IFC NARELA || BADLI CKT 1,External Object,3
+breaker,IFC NARELA || BADLI CKT 1,Transient,1
+breaker,IFC NARELA || BADLI CKT 2,Animal Electrocution,2
+breaker,IFC NARELA || BADLI CKT 2,Animal Intrusion,1
+breaker,IFC NARELA || BADLI CKT 2,External Object,1
+breaker,IFC NARELA || BADLI CKT 2,Transient,2
+breaker,INDRA VIHAR || 1 C GOPALPUR CKT 2 DTL,Brass Palm Broken,1
 breaker,INDRA VIHAR || BUS COUPLER,Other,1
-breaker,INDRA VIHAR || DIFR CKT,Cable fault,1
-breaker,INDRA VIHAR || HUDSON LINE CKT,Cable fault,1
-breaker,JAHANGIR PURI || 1 C NO 1,UNCOORDINATED,1
+breaker,INDRA VIHAR || DIFR CKT,Cable Damaged,1
+breaker,INDRA VIHAR || HUDSON LINE CKT,Cable Fault,1
+breaker,JAHANGIR PURI || 1 C NO 1,Relay Faulty,1
 breaker,JAHANGIR PURI || 66 25 MVA PTR 2,Other,2
-breaker,JAHANGIR PURI || AZADPUR CKT 2,Animal electrocution,1
-breaker,JAHANGIR PURI || AZADPUR CKT 2,Cable damaged by external agency,2
-breaker,JAHANGIR PURI || AZADPUR CKT 2,Cable fault,1
-breaker,JAHANGIR PURI || AZADPUR CKT 2,External item fault,1
-breaker,JAHANGIR PURI || AZADPUR CKT 2,Tree branch fell on Line,1
-breaker,JAHANGIR PURI || AZADPUR CKT 3,Animal electrocution,1
-breaker,JAHANGIR PURI || AZADPUR CKT 3,Breaker flashed,1
-breaker,JAHANGIR PURI || AZADPUR CKT 3,Cable fault,1
+breaker,JAHANGIR PURI || AZADPUR CKT 2,Animal Electrocution,1
+breaker,JAHANGIR PURI || AZADPUR CKT 2,Cable Damaged By External Agency,2
+breaker,JAHANGIR PURI || AZADPUR CKT 2,Cable Fault,1
+breaker,JAHANGIR PURI || AZADPUR CKT 2,External Item Fault,1
+breaker,JAHANGIR PURI || AZADPUR CKT 2,Tree Branch Fell On Line,1
+breaker,JAHANGIR PURI || AZADPUR CKT 3,Animal Electrocution,1
+breaker,JAHANGIR PURI || AZADPUR CKT 3,Breaker Flashed,1
+breaker,JAHANGIR PURI || AZADPUR CKT 3,Cable Damaged By External Agency,1
 breaker,JAHANGIR PURI || DHEERPUR CKT 1,Other,1
 breaker,JAHANGIR PURI || O G TNO 1 CKT 1,Other,1
 breaker,JAHANGIR PURI || O G TNO 1 CKT 2,Other,1
-breaker,JAHANGIR PURI || TIGIPUR CKT,Cable damaged by external agency,1
-breaker,JAHANGIR PURI || TIGIPUR CKT,Cable fault,3
-breaker,JAHANGIR PURI || TIGIPUR CKT,External item fault,1
-breaker,JAHANGIR PURI || TIGIPUR CKT,Other,1
-breaker,JAHANGIR PURI || TIGIPUR CKT,TRANSIENT,1
+breaker,JAHANGIR PURI || TIGIPUR CKT,Cable Damaged By External Agency,2
+breaker,JAHANGIR PURI || TIGIPUR CKT,Cable Fault,2
+breaker,JAHANGIR PURI || TIGIPUR CKT,Cable Joint Failure,1
+breaker,JAHANGIR PURI || TIGIPUR CKT,External Item Fault,1
+breaker,JAHANGIR PURI || TIGIPUR CKT,Transient,1
 breaker,KARALA || BAWANA 1 CKT,Birdage,2
-breaker,KARALA || BAWANA 1 CKT,Cable fault,1
-breaker,KARALA || BAWANA 1 CKT,Other,3
-breaker,KARALA || BAWANA 1 CKT,TRANSIENT,3
-breaker,MODEL TOWN || AZADPUR CKT 1,Birdage,1
-breaker,MODEL TOWN || AZADPUR CKT 1,TRANSIENT,1
+breaker,KARALA || BAWANA 1 CKT,Cable Damaged By External Agency,1
+breaker,KARALA || BAWANA 1 CKT,Other,2
+breaker,KARALA || BAWANA 1 CKT,Transient,4
+breaker,MODEL TOWN || AZADPUR CKT 1,External Object,1
+breaker,MODEL TOWN || AZADPUR CKT 1,Suspected External Object,1
 breaker,MODEL TOWN || AZADPUR CKT 2,Other,1
 breaker,NSP DTC EV CHARGING || DTC NSP FEEDER NO 1,Other,1
 breaker,PANDAV NAGAR || INTERCONNECTOR TO OUTDOOR BUS,Birdage,1
+breaker,PANDAV NAGAR || PUSA CKT,Birdage,1
 breaker,POOTH KHURD || 1 C KANJHAWLA CKT DTL,Other,1
-breaker,PUSA || BUS COUPLER,Other,1
+breaker,PUSA || BUS COUPLER,Analysis Pending,1
 breaker,RAMPURA || ASHOK VIHAR CKT,Birdage,1
-breaker,RAMPURA || ASHOK VIHAR CKT,External item fault,2
-breaker,RAMPURA || ASHOK VIHAR CKT,Guard wire fault,1
-breaker,RAMPURA || ASHOK VIHAR CKT,TRANSIENT,2
-breaker,RAMPURA || ASHOK VIHAR CKT,Tree branch fell on Line,1
-breaker,RAMPURA || ASHOK VIHAR CKT,Tree fault,1
-breaker,RANI BAGH CC || RANIBAGH CKT,CT Flashed/Faulty,1
-breaker,RANI BAGH CC || RANIBAGH CKT,Cable fault,1
-breaker,RANI BAGH || BUS COUPLER,Birdage,1
-breaker,REWARI LINE || 1 C NARAINA CKT DTL,Isolator flashed,1
-breaker,REWARI LINE || 66 50 MVA TRF 2,External item fault,1
-breaker,REWARI LINE || 66 50 MVA TRF 2,Other,1
-breaker,REWARI LINE || SARASWATI GARDEN CKT,Cable fault,1
+breaker,RAMPURA || ASHOK VIHAR CKT,External Item Fault,1
+breaker,RAMPURA || ASHOK VIHAR CKT,External Object,2
+breaker,RAMPURA || ASHOK VIHAR CKT,Guard Wire Fault,1
+breaker,RAMPURA || ASHOK VIHAR CKT,Transient,1
+breaker,RAMPURA || ASHOK VIHAR CKT,Tree Branch Fell On Line,1
+breaker,RAMPURA || ASHOK VIHAR CKT,Tree Fault,1
+breaker,RANI BAGH CC || RANIBAGH CKT,Cable Fault,1
+breaker,RANI BAGH CC || RANIBAGH CKT,Pt Flashed/Faulty,1
+breaker,RANI BAGH || BUS COUPLER,External Object,1
+breaker,REWARI LINE || 1 C NARAINA CKT DTL,Isolator Flashed,1
+breaker,REWARI LINE || 66 50 MVA TRF 2,Ct Faulty/Flashed,1
+breaker,REWARI LINE || 66 50 MVA TRF 2,External Object,1
+breaker,REWARI LINE || SARASWATI GARDEN CKT,Cable Fault,1
 breaker,RG 37 SWITCHING || ROHINI 30 CKT 2,Other,1
-breaker,RG 37 SWITCHING || ROHINI 34 CKT 2,Cable fault,2
-breaker,ROHINI 22 || ROHINI SEC 24 CKT,Birdage,1
-breaker,ROHINI 23 || RG 2 CKT 1,External item fault,2
+breaker,RG 37 SWITCHING || ROHINI 34 CKT 1,Cable Fault,1
+breaker,RG 37 SWITCHING || ROHINI 34 CKT 2,Cable Fault,2
+breaker,ROHINI 22 || ROHINI SEC 24 CKT,External Object,1
+breaker,ROHINI 23 || RG 2 CKT 1,External Item Fault,1
+breaker,ROHINI 23 || RG 2 CKT 1,External Object,1
 breaker,ROHINI 23 || RG 2 CKT 1,Other,1
-breaker,ROHINI 23 || RG 2 CKT 2,External item fault,1
-breaker,ROHINI 23 || RG 24 CKT,External item fault,1
-breaker,ROHINI 24 || RG 22 CKT,Other,2
-breaker,ROHINI 24 || RG 22 CKT,TRANSIENT,1
-breaker,ROHINI 24 || RG 23 CKT,Animal electrocution,1
-breaker,ROHINI 24 || RG 23 CKT,TRANSIENT,1
-breaker,ROHINI 6 || BADLI CKT,Animal electrocution,1
-breaker,ROHINI 6 || BADLI CKT,TRANSIENT,1
+breaker,ROHINI 23 || RG 2 CKT 2,External Item Fault,1
+breaker,ROHINI 23 || RG 24 CKT,External Object,1
+breaker,ROHINI 24 || RG 22 CKT,Other,1
+breaker,ROHINI 24 || RG 22 CKT,Transient,2
+breaker,ROHINI 24 || RG 23 CKT,Animal Electrocution,1
+breaker,ROHINI 24 || RG 23 CKT,Transient,1
+breaker,ROHINI 6 || BADLI CKT,Animal Electrocution,1
+breaker,ROHINI 6 || BADLI CKT,Transient,1
 breaker,ROHINI 6 || BUS COUPLER,Birdage,1
-breaker,ROHINI 6 || RG 28 CKT 2,Other,1
-breaker,ROHINI 6 || ROHINI DC 1 CKT 1,External item fault,1
-breaker,ROHINI 6 || ROHINI DC 1 CKT 1,Other,3
-breaker,ROHINI 6 || ROHINI DC 1 CKT 1,Tree fault,1
-breaker,ROHINI 6 || ROHINI DC 1 CKT 2,TRANSIENT,1
-breaker,ROHINI DC 1 || BUS COUPLER,CT Flashed/Faulty,1
-breaker,ROHINI DC 1 || RG 4 CKT 2,Other,1
-breaker,ROHTAK ROAD || 1 C DELHI CKT 1,TRANSIENT,1
-breaker,ROHTAK ROAD || DLF KIRTI NAGAR CKT,Other,1
-breaker,ROHTAK ROAD || ESI BASAI DARAPUR CKT,Cable fault,1
-breaker,ROHTAK ROAD || RAMA ROAD CKT,Cable fault,2
+breaker,ROHINI 6 || RG 28 CKT 2,External Object,1
+breaker,ROHINI 6 || ROHINI DC 1 CKT 1,External Object,2
+breaker,ROHINI 6 || ROHINI DC 1 CKT 1,Transient,2
+breaker,ROHINI 6 || ROHINI DC 1 CKT 1,Tree Falls On Ckt,1
+breaker,ROHINI 6 || ROHINI DC 1 CKT 2,Transient,1
+breaker,ROHINI DC 1 || BUS COUPLER,Ct Faulty/Flashed,1
+breaker,ROHINI DC 1 || RG 4 CKT 2,Ct Faulty/Flashed,1
+breaker,ROHTAK ROAD || 1 C DELHI CKT 1,Transient,1
+breaker,ROHTAK ROAD || DLF KIRTI NAGAR CKT,Cable Fault,1
+breaker,ROHTAK ROAD || ESI BASAI DARAPUR CKT,Cable Joint Failure,1
+breaker,ROHTAK ROAD || RAMA ROAD CKT,Cable Fault,2
 breaker,ROHTAK ROAD || RAMA ROAD CKT,Other,2
 breaker,ROHTAK ROAD || RAMPURA CKT 1,Birdage,1
-breaker,ROHTAK ROAD || SHAZADA BAGH CKT,Cable fault,1
-breaker,ROHTAK ROAD || SHAZADA BAGH CKT,Other,1
-breaker,ROHTAK ROAD || SUDERSHAN PARK CKT,Cable fault,1
+breaker,ROHTAK ROAD || SHAZADA BAGH CKT,Cable Fault,2
+breaker,ROHTAK ROAD || SUDERSHAN PARK CKT,Cable Fault,1
 breaker,ROHTAK ROAD || SUDERSHAN PARK CKT,Other,3
-breaker,SGTN 2 || JHP CKT 1,TRANSIENT,1
+breaker,SGTN 2 || JHP CKT 1,Transient,1
 breaker,SGTN 2 || JHP CKT 2,Birdage,1
-breaker,SGTN 2 || JHP CKT 2,LA Faulty/Flash,1
-breaker,SGTN 2 || JHP CKT 2,Other,1
-breaker,SGTN 2 || JHP CKT 2,TRANSIENT,1
+breaker,SGTN 2 || JHP CKT 2,Cable Fault,1
+breaker,SGTN 2 || JHP CKT 2,External Object,1
+breaker,SGTN 2 || JHP CKT 2,La Faulty/Flash,1
 breaker,SIRASPUR || BUS COUPLER,Birdage,1
-breaker,SIRASPUR || ROHINI 4 EV DEPOT CKT 1,Cable fault,1
-breaker,SMB KHOSLA || NSP DTC EV CHARGING CKT,Animal electrocution,1
-breaker,SMB KHOSLA || NSP DTC EV CHARGING CKT,Birdage,1
-breaker,SMB KHOSLA || NSP DTC EV CHARGING CKT,External item fault,1
-breaker,SMB KHOSLA || NSP DTC EV CHARGING CKT,Other,2
-breaker,SMB KHOSLA || NSP DTC EV CHARGING CKT,TRANSIENT,1
-breaker,SMB KHOSLA || NSP DTC EV CHARGING CKT,Tree branch fell on Line,2
-breaker,SUDARSHAN PARK || ESI BASAI DARAPUR CKT,TRANSIENT,1
-breaker,SUDARSHAN PARK || ROHTAK ROAD CKT,Other,1
-breaker,WAZIRABAD || 1 C GOPALPUR CKT 2 DTL,TRANSIENT,1
-breaker,WAZIRABAD || BUS COUPLER,Other,1
-breaker,WAZIRPUR 3 || ASHOK VIHAR CKT 1,Birdage,3
-breaker,WAZIRPUR 3 || ASHOK VIHAR CKT 1,Guard wire fault,1
-breaker,WAZIRPUR 3 || ASHOK VIHAR CKT 1,Other,1
-breaker,WAZIRPUR 3 || ASHOK VIHAR CKT 1,Tree branch fell on Line,1
-breaker,WAZIRPUR 3 || ASHOK VIHAR CKT 2,Birdage,1
-breaker,WAZIRPUR 3 || ASHOK VIHAR CKT 2,Cable fault,2
-breaker,WAZIRPUR 3 || ASHOK VIHAR CKT 2,External item fault,1
-breaker,WAZIRPUR 3 || ASHOK VIHAR CKT 2,Other,4
-breaker,WAZIRPUR 3 || ASHOK VIHAR CKT 2,TRANSIENT,1
-breaker,WAZIRPUR 3 || ASHOK VIHAR CKT 2,Tree branch fell on Line,1
-breaker,WAZIRPUR 3 || ASHOK VIHAR CKT 3,LA Faulty/Flash,1
-breaker,WAZIRPUR 3 || AZADPUR T OFF WZP 1 CKT 1,BUS PT Fault,1
-breaker,WAZIRPUR 3 || AZADPUR T OFF WZP 1 CKT 1,CT Flashed/Faulty,1
-breaker,WAZIRPUR 3 || BUS SECTION 2,kite String fell on line,1
-breaker,WAZIRPUR 3 || RAMPURA,External item fault,2
-breaker,WAZIRPUR 3 || RAMPURA,Other,2
-breaker,WAZIRPUR 3 || RAMPURA,Tree fault,2
-breaker,WAZIRPUR 3 || SHAHZADABAGH,Birdage,1
-breaker,WAZIRPUR 3 || SHAHZADABAGH,Cable fault,1
-breaker,WAZIRPUR 3 || SHAHZADABAGH,External item fault,3
-breaker,WAZIRPUR 3 || SHAHZADABAGH,Other,2
-breaker,WAZIRPUR 3 || SHAHZADABAGH,TRANSIENT,2
-breaker,WAZIRPUR 3 || SHAHZADABAGH,Tree branch fell on Line,1
+breaker,SIRASPUR || ROHINI 4 EV DEPOT CKT 1,Cable Fault,1
+breaker,SMB KHOSLA || NSP DTC EV CHARGING CKT,Animal Electrocution,1
+breaker,SMB KHOSLA || NSP DTC EV CHARGING CKT,External Item Fault,1
+breaker,SMB KHOSLA || NSP DTC EV CHARGING CKT,External Object,3
+breaker,SMB KHOSLA || NSP DTC EV CHARGING CKT,Other,1
+breaker,SMB KHOSLA || NSP DTC EV CHARGING CKT,Tree Branch Fell On Line,2
+breaker,SUDARSHAN PARK || ESI BASAI DARAPUR CKT,Transient,1
+breaker,SUDARSHAN PARK || ROHTAK ROAD CKT,Cb Flashed/Faulty,1
+breaker,WAZIRABAD || 1 C GOPALPUR CKT 2 DTL,Under Observation,1
+breaker,WAZIRABAD || BUS COUPLER,Tripped During Rain,1
+breaker,WAZIRPUR 3 || ASHOK VIHAR CKT 1,Animal Electrocution,1
+breaker,WAZIRPUR 3 || ASHOK VIHAR CKT 1,Birdage,1
+breaker,WAZIRPUR 3 || ASHOK VIHAR CKT 1,External Object,2
+breaker,WAZIRPUR 3 || ASHOK VIHAR CKT 1,Tree Branch Fell On Line,2
+breaker,WAZIRPUR 3 || ASHOK VIHAR CKT 2,Cable Damaged By Project,1
+breaker,WAZIRPUR 3 || ASHOK VIHAR CKT 2,Cable Fault,2
+breaker,WAZIRPUR 3 || ASHOK VIHAR CKT 2,External Object,4
+breaker,WAZIRPUR 3 || ASHOK VIHAR CKT 2,Other,2
+breaker,WAZIRPUR 3 || ASHOK VIHAR CKT 2,Tree Falls On Ckt,1
+breaker,WAZIRPUR 3 || ASHOK VIHAR CKT 3,La Faulty/Flash,1
+breaker,WAZIRPUR 3 || AZADPUR T OFF WZP 1 CKT 1,Bus Pt Fault,1
+breaker,WAZIRPUR 3 || AZADPUR T OFF WZP 1 CKT 1,Ct Flashed/Faulty,1
+breaker,WAZIRPUR 3 || BUS SECTION 2,Kite String,1
+breaker,WAZIRPUR 3 || RAMPURA,Communication Wire Fell On Ckt,1
+breaker,WAZIRPUR 3 || RAMPURA,External Object,2
+breaker,WAZIRPUR 3 || RAMPURA,Other,1
+breaker,WAZIRPUR 3 || RAMPURA,Tree Fault,2
+breaker,WAZIRPUR 3 || SHAHZADABAGH,Cable Damaged,1
+breaker,WAZIRPUR 3 || SHAHZADABAGH,External Object,3
+breaker,WAZIRPUR 3 || SHAHZADABAGH,External Vehicle Came In Arcing Zone,1
+breaker,WAZIRPUR 3 || SHAHZADABAGH,Other,1
+breaker,WAZIRPUR 3 || SHAHZADABAGH,Transient,2
+breaker,WAZIRPUR 3 || SHAHZADABAGH,Tree Branch Fell On Line,1
+breaker,WAZIRPUR 3 || SHAHZADABAGH,Unwitting Sabotage,1
 breaker,WAZIRPUR 3 || WAZIRPUR 2 CKT 1,Birdage,1
-breaker,WZP DTC EV CHARGING || BUS COUPLER,Other,1
-breaker,WZP DTC EV CHARGING || DTC WZP FEEDER NO1,Other,3
+breaker,WZP DTC EV CHARGING || BUS COUPLER,Emergency Push Button Closed,1
+breaker,WZP DTC EV CHARGING || DTC WZP FEEDER NO1,Fault At Consumer'S End,1
+breaker,WZP DTC EV CHARGING || DTC WZP FEEDER NO1,Other,2
 breaker,WZP DTC EV CHARGING || DTC WZP FEEDER NO2,Other,1
-substation,220KV DSIDC BAWANA GRID,Cable fault,2
-substation,220KV DSIDC BAWANA GRID,Cable outdoor faulty,3
-substation,220KV DSIDC BAWANA GRID,Inrush current,1
-substation,220KV DSIDC BAWANA GRID,Other,8
-substation,220KV DSIDC BAWANA GRID,TRANSIENT,1
+substation,220KV DSIDC BAWANA GRID,Analysis Pending,1
+substation,220KV DSIDC BAWANA GRID,Cable Damaged By External Agency,1
+substation,220KV DSIDC BAWANA GRID,Cable Fault,1
+substation,220KV DSIDC BAWANA GRID,Cable Outdoor Faulty,2
+substation,220KV DSIDC BAWANA GRID,Cable Termination Failure,2
+substation,220KV DSIDC BAWANA GRID,End Termination Failure,1
+substation,220KV DSIDC BAWANA GRID,Inrush Current,1
+substation,220KV DSIDC BAWANA GRID,Other,1
+substation,220KV DSIDC BAWANA GRID,Rprr Issue,1
+substation,220KV DSIDC BAWANA GRID,Suspected Ct & Relay Issue,2
+substation,220KV DSIDC BAWANA GRID,Transient,1
+substation,220KV DSIDC BAWANA GRID,Under Observation,1
 substation,220KV ROHINI GRID,Birdage,3
-substation,220KV ROHINI GRID,Breaker flashed,1
-substation,220KV ROHINI GRID,Bus fault,3
-substation,220KV ROHINI GRID,Cable fault,8
-substation,220KV ROHINI GRID,External item fault,2
-substation,220KV ROHINI GRID,Insulator Flashed/damaged,1
-substation,220KV ROHINI GRID,Other,16
-substation,220KV ROHINI GRID,TRANSIENT,6
-substation,220KV ROHINI GRID,kite String fell on line,1
-substation,66KV DTC KANJHAWALA EV (GIS) GRID STATION,Birdage,1
-substation,66KV DTC KANJHAWALA EV (GIS) GRID STATION,Cable damaged by external agency,1
-substation,66KV DTC KANJHAWALA EV (GIS) GRID STATION,External item fault,2
-substation,66KV DTC KANJHAWALA EV (GIS) GRID STATION,Malfunctioning of relay,1
-substation,66KV DTC KANJHAWALA EV (GIS) GRID STATION,Other,11
-substation,66KV DTC KANJHAWALA EV (GIS) GRID STATION,TRANSIENT,9
-substation,A-21 NARIANA GRID,Cable damaged by external agency,1
-substation,A-21 NARIANA GRID,Cable fault,8
+substation,220KV ROHINI GRID,Breaker Flashed,1
+substation,220KV ROHINI GRID,Bus Fault,1
+substation,220KV ROHINI GRID,Cable Damaged By External Agency,1
+substation,220KV ROHINI GRID,Cable Fault,7
+substation,220KV ROHINI GRID,Dtl Relay Setting Issue,1
+substation,220KV ROHINI GRID,End Termination Failure,1
+substation,220KV ROHINI GRID,External Item Fault,1
+substation,220KV ROHINI GRID,External Object,2
+substation,220KV ROHINI GRID,Insulator Flashed/Damaged,1
+substation,220KV ROHINI GRID,Joint Failure,2
+substation,220KV ROHINI GRID,Kite String Fell On Line,1
+substation,220KV ROHINI GRID,Lizard Electrocution,2
+substation,220KV ROHINI GRID,Osr Relay Issue,1
+substation,220KV ROHINI GRID,Other,6
+substation,220KV ROHINI GRID,Relay Issue,1
+substation,220KV ROHINI GRID,Tracking At Support Insulator,1
+substation,220KV ROHINI GRID,Transient,7
+substation,220KV ROHINI GRID,Under Observation,1
+substation,66KV DTC KANJHAWALA EV (GIS) GRID STATION,Birdage,2
+substation,66KV DTC KANJHAWALA EV (GIS) GRID STATION,Cable Damaged By External Agency,2
+substation,66KV DTC KANJHAWALA EV (GIS) GRID STATION,End Termination Failure,1
+substation,66KV DTC KANJHAWALA EV (GIS) GRID STATION,External Item Fault,2
+substation,66KV DTC KANJHAWALA EV (GIS) GRID STATION,External Object,1
+substation,66KV DTC KANJHAWALA EV (GIS) GRID STATION,Malfunctioning Of Relay,1
+substation,66KV DTC KANJHAWALA EV (GIS) GRID STATION,Other,6
+substation,66KV DTC KANJHAWALA EV (GIS) GRID STATION,Transient,10
+substation,A-21 NARIANA GRID,86 Relay Contact Issue,1
+substation,A-21 NARIANA GRID,Cable Damaged By External Agency,2
+substation,A-21 NARIANA GRID,Cable Fault,7
 substation,A-21 NARIANA GRID,Other,2
-substation,A-21 NARIANA GRID,UNCOORDINATED,1
 substation,A-7 NARELA GRID,Birdage,1
-substation,A-7 NARELA GRID,Bus fault,1
-substation,A-7 NARELA GRID,Cable fault,2
-substation,A-7 NARELA GRID,External item fault,1
-substation,A-7 NARELA GRID,Other,2
-substation,A-7 NARELA GRID,UNCOORDINATED,1
-substation,A2 DTC DEPOT GIS GRID SWITCHING STATION BUILDING,Other,1
+substation,A-7 NARELA GRID,Bus Fault At Dtl End,1
+substation,A-7 NARELA GRID,Cable Fault,1
+substation,A-7 NARELA GRID,Cable Joint Failure,2
+substation,A-7 NARELA GRID,External Object,1
+substation,A-7 NARELA GRID,Other,1
+substation,A-7 NARELA GRID,Uncoordinated,1
+substation,A-7 NARELA GRID,Vcb Housing Damaged,1
+substation,A2 DTC DEPOT GIS GRID SWITCHING STATION BUILDING,Fault At Consumer'S End,1
 substation,AIR KHAM PUR GRID,Birdage,2
-substation,AIR KHAM PUR GRID,Cable damaged by external agency,1
-substation,AIR KHAM PUR GRID,Cable fault,1
-substation,AIR KHAM PUR GRID,External item fault,1
-substation,AIR KHAM PUR GRID,Other,4
-substation,ASHOK VIHAR GRID,Animal electrocution,2
-substation,ASHOK VIHAR GRID,External item fault,2
+substation,AIR KHAM PUR GRID,Cable Damaged By External Agency,3
+substation,AIR KHAM PUR GRID,Cable Joint Damaged,1
+substation,AIR KHAM PUR GRID,External Item Fault,1
+substation,AIR KHAM PUR GRID,Other,1
+substation,AIR KHAM PUR GRID,Transient,1
+substation,ASHOK VIHAR GRID,Animal Electrocution,3
+substation,ASHOK VIHAR GRID,External Item Fault,2
+substation,ASHOK VIHAR GRID,Kite String Fell On Line,1
 substation,ASHOK VIHAR GRID,Other,1
-substation,ASHOK VIHAR GRID,TRANSIENT,2
-substation,ASHOK VIHAR GRID,kite String fell on line,1
-substation,AZADPUR GRID,Animal electrocution,3
+substation,ASHOK VIHAR GRID,Transient,1
+substation,AZADPUR GRID,Animal Electrocution,2
 substation,AZADPUR GRID,Birdage,1
-substation,AZADPUR GRID,Cable damaged by external agency,1
-substation,AZADPUR GRID,Cable fault,6
-substation,AZADPUR GRID,LA Faulty/Flash,1
-substation,BADLI GRID,Animal electrocution,1
-substation,BADLI GRID,CT Flashed/Faulty,1
-substation,BADLI GRID,Insulator Flashed/damaged,1
-substation,BADLI GRID,Other,4
-substation,BADLI GRID,PTR Bushing Flash,1
-substation,BADLI GRID,TRANSIENT,3
-substation,BADLI GRID,Tree branch fell on Line,1
-substation,BAWANA -1 PH2 GRID,Birdage,2
-substation,BAWANA -1 PH2 GRID,Cable fault,1
-substation,BAWANA -1 PH2 GRID,Cable outdoor faulty,1
-substation,BAWANA -1 PH2 GRID,Other,5
-substation,BAWANA -1 PH2 GRID,TRANSIENT,1
-substation,BAWANA-1 GRID,Animal electrocution,1
-substation,BAWANA-1 GRID,Birdage,1
+substation,AZADPUR GRID,Cable Damaged,1
+substation,AZADPUR GRID,Cable Damaged By External Agency,1
+substation,AZADPUR GRID,Cable Fault,1
+substation,AZADPUR GRID,Cable Joint Failure,3
+substation,AZADPUR GRID,External Object,1
+substation,AZADPUR GRID,Joint Failure,1
+substation,AZADPUR GRID,La Faulty/Flash,1
+substation,BADLI GRID,Animal Electrocution,1
+substation,BADLI GRID,Animal Intrusion,1
+substation,BADLI GRID,Ct Flashed/Faulty,3
+substation,BADLI GRID,External Object,1
+substation,BADLI GRID,Other,2
+substation,BADLI GRID,Ptr Bushing Flash,1
+substation,BADLI GRID,Transient,2
+substation,BADLI GRID,Tree Branch Fell On Line,1
+substation,BAWANA -1 PH2 GRID,Birdage,1
+substation,BAWANA -1 PH2 GRID,Cable Fault,2
+substation,BAWANA -1 PH2 GRID,Cable Termination Failure,1
+substation,BAWANA -1 PH2 GRID,End Termination Failure,1
+substation,BAWANA -1 PH2 GRID,External Object,1
+substation,BAWANA -1 PH2 GRID,Other,3
+substation,BAWANA -1 PH2 GRID,Transient,1
+substation,BAWANA-1 GRID,External Object,1
 substation,BAWANA-1 GRID,Other,2
-substation,BAWANA-1 GRID,TRANSIENT,1
-substation,BAWANA-4 (GIS) GRID,Cable fault,1
+substation,BAWANA-1 GRID,Snake Electrocution,1
+substation,BAWANA-1 GRID,Transient,1
+substation,BAWANA-4 (GIS) GRID,Cable Fault,1
 substation,BAWANA-4 (GIS) GRID,Other,2
-substation,BAWANA-7 GRID,BUS PT Fault,1
-substation,BAWANA-7 GRID,Birdage,1
-substation,BAWANA-7 GRID,Breaker flashed,1
-substation,BAWANA-7 GRID,Cable fault,1
-substation,BAWANA-7 GRID,External item fault,1
-substation,BAWANA-7 GRID,Moisture,1
-substation,BAWANA-7 GRID,Other,15
-substation,BAWANA-7 GRID,TRANSIENT,1
-substation,BHALSWA  GRID,Cable fault,1
-substation,BHALSWA  GRID,External item fault,1
-substation,BHALSWA  GRID,Malfunctioning of relay,1
-substation,BHALSWA  GRID,Other,3
-substation,BHALSWA  GRID,kite String fell on line,1
-substation,BHALSWA GRID,Cable fault,1
-substation,BHALSWA GRID,External item fault,1
-substation,BHALSWA GRID,Malfunctioning of relay,1
-substation,BHALSWA GRID,Other,3
-substation,BHALSWA GRID,kite String fell on line,1
-substation,BHALSWA-2 (GIS) GRID,Other,3
-substation,BHALSWA-2 (GIS) GRID,UNCOORDINATED,1
-substation,BURARI GRID,Other,4
-substation,CIVIL LINE GRID,Birdage,1
+substation,BAWANA-7 GRID,Analysis Pending,1
+substation,BAWANA-7 GRID,Buchholz Trip Due To Sudden Load,1
+substation,BAWANA-7 GRID,Bus Pt Fault,1
+substation,BAWANA-7 GRID,Cable Fault,1
+substation,BAWANA-7 GRID,Cable Termination Failure,2
+substation,BAWANA-7 GRID,Contact Flashed,1
+substation,BAWANA-7 GRID,Ct Flashed/Faulty,1
+substation,BAWANA-7 GRID,External Object,2
+substation,BAWANA-7 GRID,Magnetic Balance Issue,1
+substation,BAWANA-7 GRID,Moisture Ingress,1
+substation,BAWANA-7 GRID,Other,6
+substation,BAWANA-7 GRID,Relay Wire Loose,1
+substation,BAWANA-7 GRID,Transient,1
+substation,BAWANA-7 GRID,Trip Coil Issue,1
+substation,BAWANA-7 GRID,Tulip Contact Failure,1
+substation,BHALSWA  GRID,Aux. Switch Faulty,1
+substation,BHALSWA  GRID,Cable Fault,1
+substation,BHALSWA  GRID,External Item Fault,1
+substation,BHALSWA  GRID,Kite String Fell On Line,1
+substation,BHALSWA  GRID,Malfunctioning Of Relay,1
+substation,BHALSWA  GRID,Oltc Transition Resistor Broken,1
+substation,BHALSWA  GRID,Other,1
+substation,BHALSWA GRID,Aux. Switch Faulty,1
+substation,BHALSWA GRID,Cable Fault,1
+substation,BHALSWA GRID,External Item Fault,1
+substation,BHALSWA GRID,Kite String Fell On Line,1
+substation,BHALSWA GRID,Malfunctioning Of Relay,1
+substation,BHALSWA GRID,Oltc Transition Resistor Broken,1
+substation,BHALSWA GRID,Other,1
+substation,BHALSWA-2 (GIS) GRID,Fault At O/G Feeder,1
+substation,BHALSWA-2 (GIS) GRID,Other,2
+substation,BHALSWA-2 (GIS) GRID,Under Observation,1
+substation,BURARI GRID,Cap Cell Damaged/Flashed,1
+substation,BURARI GRID,Cb Mechanism Issue/Wrong Operation At Dtl Psc End,1
+substation,BURARI GRID,Fuse Blown,1
+substation,BURARI GRID,Other,1
+substation,CIVIL LINE GRID,External Object,1
 substation,CIVIL LINE GRID,Other,2
+substation,DHEERPUR GRID,Analysis Pending,1
 substation,DHEERPUR GRID,Birdage,3
-substation,DHEERPUR GRID,Cable fault,2
-substation,DHEERPUR GRID,Other,11
-substation,DHEERPUR GRID,TRANSIENT,4
-substation,DIFR GRID,Animal electrocution,2
-substation,DIFR GRID,Other,2
+substation,DHEERPUR GRID,Cable Fault,4
+substation,DHEERPUR GRID,External Object,2
+substation,DHEERPUR GRID,Fuse Burnt,1
+substation,DHEERPUR GRID,Other,5
+substation,DHEERPUR GRID,Suspected External Object,1
+substation,DHEERPUR GRID,Transient,3
+substation,DHEERPUR GRID,Wrong Address Linkage,1
+substation,DIFR GRID,Animal Electrocution,2
+substation,DIFR GRID,Other,1
+substation,DIFR GRID,Relay Faulty,1
 substation,DSIDC NARELA-1 GRID,Birdage,1
-substation,DSIDC NARELA-1 GRID,Cable fault,1
-substation,DSIDC NARELA-1 GRID,External item fault,1
+substation,DSIDC NARELA-1 GRID,Cable Fault,1
+substation,DSIDC NARELA-1 GRID,External Item Fault,1
 substation,DSIDC NARELA-1 GRID,Other,3
-substation,DSIDC NARELA-1 GRID,TRANSIENT,2
-substation,DSIDC NARELA-2 GRID,Birdage,3
-substation,DSIDC NARELA-2 GRID,Breaker flashed,1
-substation,DSIDC NARELA-2 GRID,Other,3
-substation,DSIDC NARELA-2 GRID,TRANSIENT,1
-substation,DSIDC NARELA-2 GRID,kite String fell on line,1
+substation,DSIDC NARELA-1 GRID,Transient,2
+substation,DSIDC NARELA-2 GRID,Analysis Pending,1
+substation,DSIDC NARELA-2 GRID,Birdage,1
+substation,DSIDC NARELA-2 GRID,Breaker Flashed,1
+substation,DSIDC NARELA-2 GRID,Ct Flashed/Faulty,1
+substation,DSIDC NARELA-2 GRID,External Object,2
+substation,DSIDC NARELA-2 GRID,Fault At O/G Feeder,1
+substation,DSIDC NARELA-2 GRID,Kite String Fell On Line,1
+substation,DSIDC NARELA-2 GRID,Transient,1
 substation,ESI BASAI DARAPUR GRID,Moisture,1
-substation,ESI BASAI DARAPUR GRID,Other,5
-substation,GHEVRA SAVDA GRID,Malfunctioning of relay,1
-substation,GHEVRA SAVDA GRID,Other,1
-substation,GHEVRA SAVDA GRID,TRANSIENT,1
-substation,GHEVRA SAVDA GRID,UNCOORDINATED,3
-substation,GULABI BAGH GRID,Animal electrocution,2
+substation,ESI BASAI DARAPUR GRID,Other,4
+substation,GHEVRA SAVDA GRID,Malfunctioning Of Relay,1
+substation,GHEVRA SAVDA GRID,Pt Flash/Failure,1
+substation,GHEVRA SAVDA GRID,Transient,1
+substation,GHEVRA SAVDA GRID,Uncoordinated,3
+substation,GULABI BAGH GRID,Animal Electrocution,2
 substation,GULABI BAGH GRID,Birdage,1
-substation,GULABI BAGH GRID,Malfunctioning of relay,1
-substation,GULABI BAGH GRID,Other,1
-substation,GULABI BAGH GRID,UNCOORDINATED,1
-substation,HAIDER PUR GRID,Animal electrocution,2
-substation,HAIDER PUR GRID,Breaker flashed,1
-substation,HAIDER PUR GRID,LA Faulty/Flash,2
-substation,HAIDER PUR GRID,Other,3
-substation,HAIDER PUR GRID,TRANSIENT,1
-substation,HAIDER PUR GRID,Tree branch fell on Line,1
-substation,HUDSON LINE GRID,Animal electrocution,1
-substation,HUDSON LINE GRID,Other,1
-substation,HUDSON LINE GRID,UNCOORDINATED,1
-substation,IFC NARELA GRID,Animal electrocution,1
+substation,GULABI BAGH GRID,Fault On O/G Feeder,1
+substation,GULABI BAGH GRID,Malfunctioning Of Relay,2
+substation,GULABI BAGH GRID,Under Observation,1
+substation,HAIDER PUR GRID,Animal Electrocution,1
+substation,HAIDER PUR GRID,Cable Fault,1
+substation,HAIDER PUR GRID,La Faulty/Flash,2
+substation,HAIDER PUR GRID,Snake Electrocution,1
+substation,HAIDER PUR GRID,Transient,1
+substation,HAIDER PUR GRID,Tree Bark Falls,1
+substation,HAIDER PUR GRID,Tulip Contact Failure,2
+substation,HAIDER PUR GRID,Under Observation,1
+substation,HUDSON LINE GRID,Animal Electrocution,1
+substation,HUDSON LINE GRID,Control Cable Damaged,1
+substation,HUDSON LINE GRID,Under Observation,1
+substation,IFC NARELA GRID,Animal Electrocution,2
+substation,IFC NARELA GRID,Animal Intrusion,1
 substation,IFC NARELA GRID,Birdage,3
-substation,IFC NARELA GRID,Bus fault,1
-substation,IFC NARELA GRID,Insulator Flashed/damaged,2
-substation,IFC NARELA GRID,Jumper burnt,1
-substation,IFC NARELA GRID,Other,10
-substation,IFC NARELA GRID,TRANSIENT,15
-substation,INDERPURI GRID,Isolator flashed,1
-substation,INDRA VIHAR GRID,Animal electrocution,2
-substation,INDRA VIHAR GRID,Cable fault,3
-substation,INDRA VIHAR GRID,Conductor snapped,1
-substation,INDRA VIHAR GRID,Control wiring problem,1
-substation,INDRA VIHAR GRID,LA Faulty/Flash,1
-substation,INDRA VIHAR GRID,Other,3
-substation,JAHANGIR PURI GRID,Animal electrocution,3
-substation,JAHANGIR PURI GRID,Birdage,2
-substation,JAHANGIR PURI GRID,Breaker flashed,1
-substation,JAHANGIR PURI GRID,Cable damaged by external agency,3
-substation,JAHANGIR PURI GRID,Cable fault,5
-substation,JAHANGIR PURI GRID,Control wiring problem,1
-substation,JAHANGIR PURI GRID,External item fault,2
-substation,JAHANGIR PURI GRID,Other,7
-substation,JAHANGIR PURI GRID,TRANSIENT,1
-substation,JAHANGIR PURI GRID,Tree branch fell on Line,1
-substation,JAHANGIR PURI GRID,UNCOORDINATED,1
-substation,KARALA (GIS) GRID,Animal electrocution,1
+substation,IFC NARELA GRID,Bus Fault,1
+substation,IFC NARELA GRID,External Object,6
+substation,IFC NARELA GRID,Jumper Burnt,2
+substation,IFC NARELA GRID,Kite String,1
+substation,IFC NARELA GRID,Malfunctioning Of Acdb,1
+substation,IFC NARELA GRID,Other,3
+substation,IFC NARELA GRID,Theft Attempt,1
+substation,IFC NARELA GRID,Transient,12
+substation,IFC NARELA GRID,Uncoordinated,1
+substation,INDERPURI GRID,Isolator Flashed,1
+substation,INDRA VIHAR GRID,Animal Electrocution,2
+substation,INDRA VIHAR GRID,Brass Palm Broken,1
+substation,INDRA VIHAR GRID,Cable Damaged,1
+substation,INDRA VIHAR GRID,Cable Fault,2
+substation,INDRA VIHAR GRID,Control Wiring Problem,1
+substation,INDRA VIHAR GRID,La Faulty/Flash,1
+substation,INDRA VIHAR GRID,Other,2
+substation,INDRA VIHAR GRID,Under Observation,1
+substation,JAHANGIR PURI GRID,Animal Electrocution,3
+substation,JAHANGIR PURI GRID,Birdage,1
+substation,JAHANGIR PURI GRID,Breaker Flashed,1
+substation,JAHANGIR PURI GRID,Cable Damaged By External Agency,5
+substation,JAHANGIR PURI GRID,Cable Fault,3
+substation,JAHANGIR PURI GRID,Cable Joint Failure,1
+substation,JAHANGIR PURI GRID,Control Wiring Problem,1
+substation,JAHANGIR PURI GRID,External Item Fault,2
+substation,JAHANGIR PURI GRID,External Object,1
+substation,JAHANGIR PURI GRID,Other,6
+substation,JAHANGIR PURI GRID,Relay Faulty,1
+substation,JAHANGIR PURI GRID,Transient,1
+substation,JAHANGIR PURI GRID,Tree Branch Fell On Line,1
+substation,KARALA (GIS) GRID,Animal Electrocution,1
 substation,KARALA (GIS) GRID,Birdage,2
-substation,KARALA (GIS) GRID,Cable fault,1
-substation,KARALA (GIS) GRID,Malfunctioning of relay,2
-substation,KARALA (GIS) GRID,Other,3
-substation,KARALA (GIS) GRID,TRANSIENT,3
-substation,MANGOL PURI - 2 GRID,Animal electrocution,10
-substation,MANGOL PURI - 2 GRID,BUS PT Fault,1
-substation,MANGOL PURI - 2 GRID,Birdage,13
-substation,MANGOL PURI - 2 GRID,Bus fault,1
-substation,MANGOL PURI - 2 GRID,Cable fault,3
-substation,MANGOL PURI - 2 GRID,Cell Damaged,1
-substation,MANGOL PURI - 2 GRID,External item fault,11
-substation,MANGOL PURI - 2 GRID,Guard wire fault,5
-substation,MANGOL PURI - 2 GRID,Insulator Flashed/damaged,5
-substation,MANGOL PURI - 2 GRID,LA Faulty/Flash,1
-substation,MANGOL PURI - 2 GRID,Other,22
-substation,MANGOL PURI - 2 GRID,TRANSIENT,5
-substation,MANGOL PURI - 2 GRID,Tree branch fell on Line,1
-substation,MANGOL PURI - 2 GRID,Tree fault,1
-substation,MANGOL PURI - 2 GRID,kite String fell on line,1
-substation,MODEL TOWN GRID,Birdage,1
-substation,MODEL TOWN GRID,Malfunctioning of relay,1
+substation,KARALA (GIS) GRID,Cable Damaged By External Agency,1
+substation,KARALA (GIS) GRID,Malfunctioning Of Relay,2
+substation,KARALA (GIS) GRID,Other,2
+substation,KARALA (GIS) GRID,Transient,4
+substation,MANGOL PURI - 2 GRID,Animal Electrocution,12
+substation,MANGOL PURI - 2 GRID,Birdage,11
+substation,MANGOL PURI - 2 GRID,Bus Fault,1
+substation,MANGOL PURI - 2 GRID,Bus Pt Fault,1
+substation,MANGOL PURI - 2 GRID,Cable Damaged By External Agency,1
+substation,MANGOL PURI - 2 GRID,Cable Fault,1
+substation,MANGOL PURI - 2 GRID,Cable Joint Failure,1
+substation,MANGOL PURI - 2 GRID,Cap Cell Damaged/Flashed,1
+substation,MANGOL PURI - 2 GRID,Conductor Snapped,1
+substation,MANGOL PURI - 2 GRID,End Termination Failure,2
+substation,MANGOL PURI - 2 GRID,External Item Fault,7
+substation,MANGOL PURI - 2 GRID,External Object,17
+substation,MANGOL PURI - 2 GRID,Fire In Dtl Yard,1
+substation,MANGOL PURI - 2 GRID,Guard Wire Damaged,1
+substation,MANGOL PURI - 2 GRID,Insulator Flashed/Damaged,2
+substation,MANGOL PURI - 2 GRID,Kite String,1
+substation,MANGOL PURI - 2 GRID,La Faulty/Flash,1
+substation,MANGOL PURI - 2 GRID,Lightning Strike,1
+substation,MANGOL PURI - 2 GRID,Other,7
+substation,MANGOL PURI - 2 GRID,Transient,7
+substation,MANGOL PURI - 2 GRID,Tree Falls On Ckt,2
+substation,MANGOL PURI - 2 GRID,Tripped During Rain,1
+substation,MANGOL PURI - 2 GRID,Vehicle Got In Contact With Line,1
+substation,MODEL TOWN GRID,External Object,1
 substation,MODEL TOWN GRID,Other,1
-substation,MODEL TOWN GRID,TRANSIENT,1
+substation,MODEL TOWN GRID,Relay Faulty,1
+substation,MODEL TOWN GRID,Suspected External Object,1
 substation,NSP DTC EV CHARGING STATION,Other,1
-substation,PANDAV NAGAR GRID,Birdage,1
-substation,PANDAV NAGAR GRID,Cable damaged by external agency,1
-substation,PANDAV NAGAR GRID,Cable fault,1
-substation,PANDAV NAGAR GRID,Other,5
-substation,PANDAV NAGAR GRID,UNCOORDINATED,3
+substation,PANDAV NAGAR GRID,Auto-Recloser Failure,1
+substation,PANDAV NAGAR GRID,Auto-Reclosure Malfunctioning,1
+substation,PANDAV NAGAR GRID,Birdage,2
+substation,PANDAV NAGAR GRID,Cable Damaged By External Agency,1
+substation,PANDAV NAGAR GRID,Cable Fault,1
+substation,PANDAV NAGAR GRID,Communication Failure,1
+substation,PANDAV NAGAR GRID,Other,2
+substation,PANDAV NAGAR GRID,Suspected A/R Faulty,1
+substation,PANDAV NAGAR GRID,Uncoordinated,2
 substation,PAYAL GRID,Other,1
-substation,POOTH KHURD GRID,Animal electrocution,1
+substation,POOTH KHURD GRID,Animal Electrocution,1
+substation,POOTH KHURD GRID,Carbonization Of Relay Contacts,1
 substation,POOTH KHURD GRID,Other,1
-substation,POOTH KHURD GRID,TRANSIENT,1
-substation,POOTH KHURD GRID,UNCOORDINATED,1
-substation,PUSA GRID,Animal electrocution,1
+substation,POOTH KHURD GRID,Under Observation,1
+substation,PUSA GRID,Analysis Pending,1
+substation,PUSA GRID,Animal Electrocution,1
 substation,PUSA GRID,Birdage,1
-substation,PUSA GRID,Other,1
-substation,PUSA GRID,PRV Problem,1
-substation,RAMA ROAD GRID,Breaker flashed,1
-substation,RAMPURA GRID,Birdage,4
-substation,RAMPURA GRID,Cell Damaged,2
-substation,RAMPURA GRID,External item fault,3
-substation,RAMPURA GRID,Guard wire fault,1
-substation,RAMPURA GRID,LA Faulty/Flash,1
+substation,PUSA GRID,Control Cable Insulation Damaged,1
+substation,RAMA ROAD GRID,Breaker Flashed,1
+substation,RAMPURA GRID,Birdage,2
+substation,RAMPURA GRID,Cap Cell Damaged/Flashed,2
+substation,RAMPURA GRID,External Item Fault,1
+substation,RAMPURA GRID,External Object,6
+substation,RAMPURA GRID,Guard Wire Fault,1
+substation,RAMPURA GRID,Kite String Fell On Line,1
+substation,RAMPURA GRID,La Faulty/Flash,1
 substation,RAMPURA GRID,Other,2
-substation,RAMPURA GRID,PRV Problem,1
-substation,RAMPURA GRID,TRANSIENT,3
-substation,RAMPURA GRID,Tree branch fell on Line,1
-substation,RAMPURA GRID,Tree fault,1
-substation,RAMPURA GRID,UNCOORDINATED,1
-substation,RAMPURA GRID,kite String fell on line,1
-substation,RANI BAGH CC GRID,CT Flashed/Faulty,1
-substation,RANI BAGH CC GRID,Cable fault,1
-substation,RANI BAGH CC GRID,Cable outdoor faulty,1
-substation,RANI BAGH GRID,Birdage,1
-substation,REWARI LINE GRID,Cable fault,1
-substation,REWARI LINE GRID,External item fault,1
-substation,REWARI LINE GRID,Isolator flashed,1
-substation,REWARI LINE GRID,Other,4
-substation,RG-37 GRID SWITCHING STATION (GIS),Cable fault,2
+substation,RAMPURA GRID,Prv Problem,1
+substation,RAMPURA GRID,Transient,1
+substation,RAMPURA GRID,Tree Branch Fell On Line,1
+substation,RAMPURA GRID,Tree Fault,1
+substation,RAMPURA GRID,Uncoordinated,1
+substation,RANI BAGH CC GRID,Cable Fault,1
+substation,RANI BAGH CC GRID,Cable Outdoor Faulty,1
+substation,RANI BAGH CC GRID,Pt Flashed/Faulty,1
+substation,RANI BAGH GRID,External Object,1
+substation,REWARI LINE GRID,Cable Fault,1
+substation,REWARI LINE GRID,Ct Faulty/Flashed,1
+substation,REWARI LINE GRID,External Object,1
+substation,REWARI LINE GRID,Isolator Flashed,1
+substation,REWARI LINE GRID,Other,3
+substation,RG-37 GRID SWITCHING STATION (GIS),Cable Fault,3
 substation,RG-37 GRID SWITCHING STATION (GIS),Other,1
-substation,ROHINI - 2 GRID,BUS PT Fault,1
-substation,ROHINI - 22 GRID,Birdage,1
-substation,ROHINI - 22 GRID,External item fault,1
-substation,ROHINI - 22 GRID,Malfunctioning of relay,1
-substation,ROHINI - 22 GRID,Other,2
+substation,ROHINI - 2 GRID,Pt Flashed,1
+substation,ROHINI - 22 GRID,External Object,2
+substation,ROHINI - 22 GRID,Malfunctioning Of Oti Meter,1
+substation,ROHINI - 22 GRID,Spr Cable Faulty,1
+substation,ROHINI - 22 GRID,Under Observation,1
+substation,ROHINI - 23 GRID,Analysis Pending,2
 substation,ROHINI - 23 GRID,Birdage,1
-substation,ROHINI - 23 GRID,External item fault,4
-substation,ROHINI - 23 GRID,Other,5
-substation,ROHINI - 24 GRID,Animal electrocution,1
-substation,ROHINI - 24 GRID,Control wiring problem,1
-substation,ROHINI - 24 GRID,Other,4
-substation,ROHINI - 24 GRID,TRANSIENT,2
-substation,ROHINI - 6 GRID,Animal electrocution,3
-substation,ROHINI - 6 GRID,Birdage,4
-substation,ROHINI - 6 GRID,Breaker pole damage,1
-substation,ROHINI - 6 GRID,Cable fault,2
-substation,ROHINI - 6 GRID,External item fault,3
-substation,ROHINI - 6 GRID,Guard wire fault,1
-substation,ROHINI - 6 GRID,Insulator Flashed/damaged,1
-substation,ROHINI - 6 GRID,Line PT Fault,1
-substation,ROHINI - 6 GRID,Malfunctioning of relay,2
-substation,ROHINI - 6 GRID,Other,25
-substation,ROHINI - 6 GRID,TRANSIENT,7
-substation,ROHINI - 6 GRID,Tree branch fell on Line,2
-substation,ROHINI - 6 GRID,Tree fault,3
-substation,ROHINI - 6 GRID,UNCOORDINATED,2
-substation,ROHINI DC-1 GRID,CT Flashed/Faulty,1
-substation,ROHINI DC-1 GRID,Other,1
-substation,ROHTAK ROAD GRID,Animal electrocution,1
+substation,ROHINI - 23 GRID,Ct Secondary Wiring Swapping Issue,1
+substation,ROHINI - 23 GRID,External Item Fault,2
+substation,ROHINI - 23 GRID,External Object,3
+substation,ROHINI - 23 GRID,Other,1
+substation,ROHINI - 24 GRID,Animal Electrocution,1
+substation,ROHINI - 24 GRID,Other,3
+substation,ROHINI - 24 GRID,Tie Of Vpi Cable Conduit Got Displaced,1
+substation,ROHINI - 24 GRID,Transient,3
+substation,ROHINI - 6 GRID,Animal Electrocution,4
+substation,ROHINI - 6 GRID,Birdage,5
+substation,ROHINI - 6 GRID,Cable Fault,2
+substation,ROHINI - 6 GRID,Cable Termination Failure,2
+substation,ROHINI - 6 GRID,Ct Wiring Loose,1
+substation,ROHINI - 6 GRID,External Item Fault,1
+substation,ROHINI - 6 GRID,External Object,8
+substation,ROHINI - 6 GRID,Ground Loop Suspecting Earthing Issue At Dtl,1
+substation,ROHINI - 6 GRID,Guard Wire Damaged,1
+substation,ROHINI - 6 GRID,Guard Wire Fault,1
+substation,ROHINI - 6 GRID,Insulator Flashed/Damaged,2
+substation,ROHINI - 6 GRID,Line Pt Fault,1
+substation,ROHINI - 6 GRID,Malfunctioning Of Relay,2
+substation,ROHINI - 6 GRID,Other,10
+substation,ROHINI - 6 GRID,Relay Faulty,1
+substation,ROHINI - 6 GRID,Transient,7
+substation,ROHINI - 6 GRID,Tree Branch Fell On Line,2
+substation,ROHINI - 6 GRID,Tree Falls On Ckt,3
+substation,ROHINI - 6 GRID,Tree Fault,1
+substation,ROHINI - 6 GRID,Uncoordinated,1
+substation,ROHINI - 6 GRID,Under Observation,1
+substation,ROHINI - 6 GRID,Vaccum Bottle Failure,1
+substation,ROHINI DC-1 GRID,Ct Faulty/Flashed,2
+substation,ROHTAK ROAD GRID,Animal Electrocution,1
 substation,ROHTAK ROAD GRID,Birdage,1
-substation,ROHTAK ROAD GRID,Cable fault,5
-substation,ROHTAK ROAD GRID,External item fault,1
-substation,ROHTAK ROAD GRID,Other,8
-substation,ROHTAK ROAD GRID,TRANSIENT,1
-substation,SARASWATI GARDEN GRID,Other,4
+substation,ROHTAK ROAD GRID,Cable Fault,6
+substation,ROHTAK ROAD GRID,Cable Joint Failure,1
+substation,ROHTAK ROAD GRID,External Item Fault,1
+substation,ROHTAK ROAD GRID,Other,5
+substation,ROHTAK ROAD GRID,Transient,1
+substation,ROHTAK ROAD GRID,Under Observation,1
+substation,SARASWATI GARDEN GRID,Intertrip Scheme Issue,1
+substation,SARASWATI GARDEN GRID,Limit Switch Failure,1
+substation,SARASWATI GARDEN GRID,Other,1
+substation,SARASWATI GARDEN GRID,Support Insulator Flashed/Faulty,1
 substation,SGTN-2 (GIS) GRID,Birdage,1
-substation,SGTN-2 (GIS) GRID,LA Faulty/Flash,1
-substation,SGTN-2 (GIS) GRID,Other,2
-substation,SGTN-2 (GIS) GRID,TRANSIENT,2
-substation,SHAHZADA BAGH GRID,Animal electrocution,2
-substation,SHAHZADA BAGH GRID,Birdage,3
-substation,SHAHZADA BAGH GRID,CT Flashed/Faulty,1
-substation,SHAHZADA BAGH GRID,Cable damaged by external agency,1
-substation,SHAHZADA BAGH GRID,Cable fault,20
-substation,SHAHZADA BAGH GRID,External item fault,1
-substation,SHAHZADA BAGH GRID,Guard wire fault,5
-substation,SHAHZADA BAGH GRID,Isolator flashed,1
-substation,SHAHZADA BAGH GRID,Jumper burnt,1
-substation,SHAHZADA BAGH GRID,Malfunctioning of relay,1
-substation,SHAHZADA BAGH GRID,Other,19
-substation,SHAHZADA BAGH GRID,TRANSIENT,7
-substation,SHAHZADA BAGH GRID,kite String fell on line,1
-substation,SHAKTI NAGAR (GIS) GRID,Cable fault,3
+substation,SGTN-2 (GIS) GRID,Cable Fault,1
+substation,SGTN-2 (GIS) GRID,Cb Flashed/Faulty,1
+substation,SGTN-2 (GIS) GRID,External Object,1
+substation,SGTN-2 (GIS) GRID,La Faulty/Flash,1
+substation,SGTN-2 (GIS) GRID,Transient,1
+substation,SHAHZADA BAGH GRID,Analysis Pending,2
+substation,SHAHZADA BAGH GRID,Animal Electrocution,2
+substation,SHAHZADA BAGH GRID,Birdage,7
+substation,SHAHZADA BAGH GRID,Cable Damaged By External Agency,11
+substation,SHAHZADA BAGH GRID,Cable Fault,11
+substation,SHAHZADA BAGH GRID,Cable Joint Failure,1
+substation,SHAHZADA BAGH GRID,Ct Faulty/Flashed,1
+substation,SHAHZADA BAGH GRID,External Object,6
+substation,SHAHZADA BAGH GRID,Guard Wire Damaged,1
+substation,SHAHZADA BAGH GRID,Guard Wire Fault,1
+substation,SHAHZADA BAGH GRID,Jumper And Guard Wire Damage Due To External Object,1
+substation,SHAHZADA BAGH GRID,Malfunctioning Of Relay,1
+substation,SHAHZADA BAGH GRID,Other,5
+substation,SHAHZADA BAGH GRID,Pole Hit By Unknown Vehicle,3
+substation,SHAHZADA BAGH GRID,Pole Hit By Vehicle,5
+substation,SHAHZADA BAGH GRID,Pole Hitted By Unkown Vehicle,1
+substation,SHAHZADA BAGH GRID,Transient,2
+substation,SHAHZADA BAGH GRID,Tree Falls On Ckt,1
+substation,SHAKTI NAGAR (GIS) GRID,Cable Fault,3
 substation,SIRASPUR GRID,Birdage,1
-substation,SIRASPUR GRID,Cable fault,2
-substation,SIRASPUR GRID,Cell Damaged,1
-substation,SIRASPUR GRID,Moisture,3
-substation,SIRASPUR GRID,PRV Problem,1
-substation,SMB - KHOSLA GRID,Animal electrocution,1
-substation,SMB - KHOSLA GRID,Birdage,1
-substation,SMB - KHOSLA GRID,External item fault,1
-substation,SMB - KHOSLA GRID,Inrush current,1
-substation,SMB - KHOSLA GRID,Other,2
-substation,SMB - KHOSLA GRID,TRANSIENT,1
-substation,SMB - KHOSLA GRID,Tree branch fell on Line,2
-substation,SUDARSHAN PARK GRID,Cable fault,1
-substation,SUDARSHAN PARK GRID,Other,5
-substation,SUDARSHAN PARK GRID,TRANSIENT,2
-substation,SUDARSHAN PARK GRID,UNCOORDINATED,1
-substation,TIGI PUR GRID,Bus fault,1
-substation,TIGI PUR GRID,Malfunctioning of relay,1
+substation,SIRASPUR GRID,Cable Fault,2
+substation,SIRASPUR GRID,Cap Cell Damaged/Flashed,1
+substation,SIRASPUR GRID,Moisture,1
+substation,SIRASPUR GRID,Prv Auxiliary Switch Malfunctioned,1
+substation,SIRASPUR GRID,Prv Faulty,1
+substation,SMB - KHOSLA GRID,Animal Electrocution,1
+substation,SMB - KHOSLA GRID,External Item Fault,1
+substation,SMB - KHOSLA GRID,External Object,3
+substation,SMB - KHOSLA GRID,Inrush Current,1
+substation,SMB - KHOSLA GRID,Other,1
+substation,SMB - KHOSLA GRID,Tree Branch Fell On Line,2
+substation,SUDARSHAN PARK GRID,Cable Fault,1
+substation,SUDARSHAN PARK GRID,Cb Flashed/Faulty,1
+substation,SUDARSHAN PARK GRID,Lizard Electrocution,1
+substation,SUDARSHAN PARK GRID,Other,2
+substation,SUDARSHAN PARK GRID,Relay Setting Issue,1
+substation,SUDARSHAN PARK GRID,Transient,2
+substation,SUDARSHAN PARK GRID,Uncoordinated,1
+substation,TIGI PUR GRID,Deterioration Of Explosion Vent Wire Mesh,1
 substation,TIGI PUR GRID,Other,2
-substation,TRINAGAR GRID,Other,1
-substation,TRIPOLIA GRID,Cable fault,2
-substation,TRIPOLIA GRID,Malfunctioning of relay,3
-substation,WAZIRABAD GRID,Breaker flashed,1
-substation,WAZIRABAD GRID,Other,1
-substation,WAZIRABAD GRID,TRANSIENT,1
-substation,WAZIRPUR-3 (GIS) GRID,Animal electrocution,1
-substation,WAZIRPUR-3 (GIS) GRID,BUS PT Fault,1
-substation,WAZIRPUR-3 (GIS) GRID,Birdage,9
-substation,WAZIRPUR-3 (GIS) GRID,CT Flashed/Faulty,1
-substation,WAZIRPUR-3 (GIS) GRID,Cable fault,3
-substation,WAZIRPUR-3 (GIS) GRID,External item fault,7
-substation,WAZIRPUR-3 (GIS) GRID,Guard wire fault,2
-substation,WAZIRPUR-3 (GIS) GRID,Jumper burnt,1
-substation,WAZIRPUR-3 (GIS) GRID,LA Faulty/Flash,2
-substation,WAZIRPUR-3 (GIS) GRID,Other,14
-substation,WAZIRPUR-3 (GIS) GRID,PRV Problem,1
-substation,WAZIRPUR-3 (GIS) GRID,TRANSIENT,3
-substation,WAZIRPUR-3 (GIS) GRID,Tree branch fell on Line,4
-substation,WAZIRPUR-3 (GIS) GRID,Tree fault,2
-substation,WAZIRPUR-3 (GIS) GRID,kite String fell on line,1
-substation,WZP DTC EV CHARGING STATION,Other,5
-system,SYSTEM,Animal electrocution,42
-system,SYSTEM,BUS PT Fault,4
-system,SYSTEM,Birdage,71
-system,SYSTEM,Breaker flashed,7
-system,SYSTEM,Breaker pole damage,1
-system,SYSTEM,Bus fault,7
-system,SYSTEM,CT Flashed/Faulty,5
-system,SYSTEM,Cable damaged by external agency,9
-system,SYSTEM,Cable fault,90
-system,SYSTEM,Cable outdoor faulty,5
-system,SYSTEM,Cell Damaged,4
-system,SYSTEM,Conductor snapped,1
-system,SYSTEM,Control wiring problem,3
-system,SYSTEM,External item fault,47
-system,SYSTEM,Guard wire fault,14
-system,SYSTEM,Inrush current,2
-system,SYSTEM,Insulator Flashed/damaged,10
-system,SYSTEM,Isolator flashed,3
-system,SYSTEM,Jumper burnt,3
-system,SYSTEM,LA Faulty/Flash,9
-system,SYSTEM,Line PT Fault,1
-system,SYSTEM,Malfunctioning of relay,16
-system,SYSTEM,Moisture,5
-system,SYSTEM,Other,280
-system,SYSTEM,PRV Problem,4
-system,SYSTEM,PTR Bushing Flash,1
-system,SYSTEM,TRANSIENT,88
-system,SYSTEM,Tree branch fell on Line,13
-system,SYSTEM,Tree fault,7
-system,SYSTEM,UNCOORDINATED,17
-system,SYSTEM,kite String fell on line,9
+substation,TIGI PUR GRID,Prv Malfunctioning,1
+substation,TRINAGAR GRID,Cap Cell Damaged/Flashed,1
+substation,TRIPOLIA GRID,Joint Failure,1
+substation,TRIPOLIA GRID,Malfunctioning Of Relay,1
+substation,TRIPOLIA GRID,Relay'S Ct Card Faulty,1
+substation,TRIPOLIA GRID,Theft Attempt,1
+substation,WAZIRABAD GRID,Breaker Flashed,1
+substation,WAZIRABAD GRID,Tripped During Rain,1
+substation,WAZIRABAD GRID,Under Observation,1
+substation,WAZIRPUR-3 (GIS) GRID,Animal Electrocution,2
+substation,WAZIRPUR-3 (GIS) GRID,Birdage,5
+substation,WAZIRPUR-3 (GIS) GRID,Bus Pt Fault,1
+substation,WAZIRPUR-3 (GIS) GRID,Cable Damaged,1
+substation,WAZIRPUR-3 (GIS) GRID,Cable Damaged By Project,1
+substation,WAZIRPUR-3 (GIS) GRID,Cable Fault,2
+substation,WAZIRPUR-3 (GIS) GRID,Communication Wire Fell On Ckt,1
+substation,WAZIRPUR-3 (GIS) GRID,Ct Flashed/Faulty,1
+substation,WAZIRPUR-3 (GIS) GRID,External Item Fault,1
+substation,WAZIRPUR-3 (GIS) GRID,External Object,11
+substation,WAZIRPUR-3 (GIS) GRID,External Vehicle Came In Arcing Zone,1
+substation,WAZIRPUR-3 (GIS) GRID,Guard Wire Fault,1
+substation,WAZIRPUR-3 (GIS) GRID,Jumper Burnt,1
+substation,WAZIRPUR-3 (GIS) GRID,Kite String,2
+substation,WAZIRPUR-3 (GIS) GRID,La Faulty/Flash,2
+substation,WAZIRPUR-3 (GIS) GRID,Ldr Toggling,1
+substation,WAZIRPUR-3 (GIS) GRID,Other,7
+substation,WAZIRPUR-3 (GIS) GRID,Pole Hit By Vehicle,1
+substation,WAZIRPUR-3 (GIS) GRID,Prv Faulty,1
+substation,WAZIRPUR-3 (GIS) GRID,Transient,2
+substation,WAZIRPUR-3 (GIS) GRID,Tree Branch Fell On Ckt,1
+substation,WAZIRPUR-3 (GIS) GRID,Tree Branch Fell On Line,3
+substation,WAZIRPUR-3 (GIS) GRID,Tree Falls On Ckt,1
+substation,WAZIRPUR-3 (GIS) GRID,Tree Fault,2
+substation,WAZIRPUR-3 (GIS) GRID,Unwitting Sabotage,1
+substation,WZP DTC EV CHARGING STATION,Emergency Push Button Closed,1
+substation,WZP DTC EV CHARGING STATION,Fault At Consumer'S End,1
+substation,WZP DTC EV CHARGING STATION,Other,3
+system,SYSTEM,86 Relay Contact Issue,1
+system,SYSTEM,Analysis Pending,9
+system,SYSTEM,Animal Electrocution,45
+system,SYSTEM,Animal Intrusion,2
+system,SYSTEM,Auto-Recloser Failure,1
+system,SYSTEM,Auto-Reclosure Malfunctioning,1
+system,SYSTEM,Aux. Switch Faulty,2
+system,SYSTEM,Birdage,59
+system,SYSTEM,Brass Palm Broken,1
+system,SYSTEM,Breaker Flashed,5
+system,SYSTEM,Buchholz Trip Due To Sudden Load,1
+system,SYSTEM,Bus Fault,3
+system,SYSTEM,Bus Fault At Dtl End,1
+system,SYSTEM,Bus Pt Fault,3
+system,SYSTEM,Cable Damaged,3
+system,SYSTEM,Cable Damaged By External Agency,29
+system,SYSTEM,Cable Damaged By Project,1
+system,SYSTEM,Cable Fault,69
+system,SYSTEM,Cable Joint Damaged,1
+system,SYSTEM,Cable Joint Failure,9
+system,SYSTEM,Cable Outdoor Faulty,3
+system,SYSTEM,Cable Termination Failure,7
+system,SYSTEM,Cap Cell Damaged/Flashed,6
+system,SYSTEM,Carbonization Of Relay Contacts,1
+system,SYSTEM,Cb Flashed/Faulty,2
+system,SYSTEM,Cb Mechanism Issue/Wrong Operation At Dtl Psc End,1
+system,SYSTEM,Communication Failure,1
+system,SYSTEM,Communication Wire Fell On Ckt,1
+system,SYSTEM,Conductor Snapped,1
+system,SYSTEM,Contact Flashed,1
+system,SYSTEM,Control Cable Damaged,1
+system,SYSTEM,Control Cable Insulation Damaged,1
+system,SYSTEM,Control Wiring Problem,2
+system,SYSTEM,Ct Faulty/Flashed,4
+system,SYSTEM,Ct Flashed/Faulty,6
+system,SYSTEM,Ct Secondary Wiring Swapping Issue,1
+system,SYSTEM,Ct Wiring Loose,1
+system,SYSTEM,Deterioration Of Explosion Vent Wire Mesh,1
+system,SYSTEM,Dtl Relay Setting Issue,1
+system,SYSTEM,Emergency Push Button Closed,1
+system,SYSTEM,End Termination Failure,6
+system,SYSTEM,External Item Fault,25
+system,SYSTEM,External Object,82
+system,SYSTEM,External Vehicle Came In Arcing Zone,1
+system,SYSTEM,Fault At Consumer'S End,2
+system,SYSTEM,Fault At O/G Feeder,2
+system,SYSTEM,Fault On O/G Feeder,1
+system,SYSTEM,Fire In Dtl Yard,1
+system,SYSTEM,Fuse Blown,1
+system,SYSTEM,Fuse Burnt,1
+system,SYSTEM,Ground Loop Suspecting Earthing Issue At Dtl,1
+system,SYSTEM,Guard Wire Damaged,3
+system,SYSTEM,Guard Wire Fault,4
+system,SYSTEM,Inrush Current,2
+system,SYSTEM,Insulator Flashed/Damaged,5
+system,SYSTEM,Intertrip Scheme Issue,1
+system,SYSTEM,Isolator Flashed,2
+system,SYSTEM,Joint Failure,4
+system,SYSTEM,Jumper And Guard Wire Damage Due To External Object,1
+system,SYSTEM,Jumper Burnt,3
+system,SYSTEM,Kite String,4
+system,SYSTEM,Kite String Fell On Line,6
+system,SYSTEM,La Faulty/Flash,9
+system,SYSTEM,Ldr Toggling,1
+system,SYSTEM,Lightning Strike,1
+system,SYSTEM,Limit Switch Failure,1
+system,SYSTEM,Line Pt Fault,1
+system,SYSTEM,Lizard Electrocution,3
+system,SYSTEM,Magnetic Balance Issue,1
+system,SYSTEM,Malfunctioning Of Acdb,1
+system,SYSTEM,Malfunctioning Of Oti Meter,1
+system,SYSTEM,Malfunctioning Of Relay,12
+system,SYSTEM,Moisture,2
+system,SYSTEM,Moisture Ingress,1
+system,SYSTEM,Oltc Transition Resistor Broken,2
+system,SYSTEM,Osr Relay Issue,1
+system,SYSTEM,Other,125
+system,SYSTEM,Pole Hit By Unknown Vehicle,3
+system,SYSTEM,Pole Hit By Vehicle,6
+system,SYSTEM,Pole Hitted By Unkown Vehicle,1
+system,SYSTEM,Prv Auxiliary Switch Malfunctioned,1
+system,SYSTEM,Prv Faulty,2
+system,SYSTEM,Prv Malfunctioning,1
+system,SYSTEM,Prv Problem,1
+system,SYSTEM,Pt Flash/Failure,1
+system,SYSTEM,Pt Flashed,1
+system,SYSTEM,Pt Flashed/Faulty,1
+system,SYSTEM,Ptr Bushing Flash,1
+system,SYSTEM,Relay Faulty,4
+system,SYSTEM,Relay Issue,1
+system,SYSTEM,Relay Setting Issue,1
+system,SYSTEM,Relay Wire Loose,1
+system,SYSTEM,Relay'S Ct Card Faulty,1
+system,SYSTEM,Rprr Issue,1
+system,SYSTEM,Snake Electrocution,2
+system,SYSTEM,Spr Cable Faulty,1
+system,SYSTEM,Support Insulator Flashed/Faulty,1
+system,SYSTEM,Suspected A/R Faulty,1
+system,SYSTEM,Suspected Ct & Relay Issue,2
+system,SYSTEM,Suspected External Object,2
+system,SYSTEM,Theft Attempt,2
+system,SYSTEM,Tie Of Vpi Cable Conduit Got Displaced,1
+system,SYSTEM,Tracking At Support Insulator,1
+system,SYSTEM,Transient,76
+system,SYSTEM,Tree Bark Falls,1
+system,SYSTEM,Tree Branch Fell On Ckt,1
+system,SYSTEM,Tree Branch Fell On Line,10
+system,SYSTEM,Tree Falls On Ckt,7
+system,SYSTEM,Tree Fault,4
+system,SYSTEM,Trip Coil Issue,1
+system,SYSTEM,Tripped During Rain,2
+system,SYSTEM,Tulip Contact Failure,3
+system,SYSTEM,Uncoordinated,10
+system,SYSTEM,Under Observation,12
+system,SYSTEM,Unwitting Sabotage,1
+system,SYSTEM,Vaccum Bottle Failure,1
+system,SYSTEM,Vcb Housing Damaged,1
+system,SYSTEM,Vehicle Got In Contact With Line,1
+system,SYSTEM,Wrong Address Linkage,1
