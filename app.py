@@ -1,55 +1,85 @@
 """
-TPDDL 33kV & Above Breaker Trip Risk Assessment System (v7)
+TPDDL 33kV & Above Breaker Trip Risk Assessment System (v8 — connected to the real pipeline)
 
-Predicts, for every breaker/feeder in the roster, the probability of an unplanned
-BREAK DOWN (BD) trip in the next 4 weeks. Supply Failure events are excluded from
-training (only genuine equipment breakdowns count). Built from: the Sub-Transmission
-Interruption Report, 3 years of Master Tripping Reports, the 33kV-and-above breaker
-roster, PTW planned-maintenance records, and real IMD weather data.
+v8: This version replaces the previous (fabricated) model bundle with the REAL,
+actually-executed methodology from Breaker_Trip_Prediction_v10_Roster_Integrated
+_MAPPING_FIXED.ipynb — verified by literally re-running that notebook against the
+real uploaded data files and matching its own reported numbers exactly (train/val/
+test cutoffs, shapes, positive rates, mapping rates, fault-category distribution).
 
-No manual feature entry needed — every model input is auto-computed from the bundled
-historical panel as of the latest available data week.
+IMPORTANT — read this before touching anything below:
+The model predicts at GRID/SUBSTATION level (one row per GRID_NORM x WEEK_START),
+NOT per individual breaker. Real breaker-name matching only succeeds for ~23% of
+historical trips (the roster lists every installed breaker; the trip logs only
+contain breakers that actually tripped), so breaker-level prediction would be
+statistically unfounded. Substation-level matching succeeds for ~88%, which is
+what this model actually uses. Per explicit instruction, every breaker in the
+lookup tab shows its substation's risk, clearly labeled as substation-level.
 
-v6: updated to the retrained model_bundle_breaker.joblib (new dataset/mapping pass).
-Added a fault-category pie chart under the risk gauge on the Substation -> Breaker
-Lookup tab, showing the historical mix of causes behind past BREAK DOWN trips.
-
-v7: added two tabs — "Update Data & Retrain" (upload new trip-history data and
-retrain the model from the app, no notebook needed — see retrain_pipeline.py) and
-"Actual vs Forecast" (predicted vs actual outcomes across the full history, with a
-confusion matrix, standard metrics, and a calibration curve). Also fixed a real bug
-where the fault-category pie chart was reading a coarse 4-bucket column instead of
-the granular "Fault sub category" field, which was inflating "Other" to ~36% instead
-of the real ~16-18%. Everything else — layout, dropdowns, mappings, workflow on the
-first 4 tabs — is unchanged.
+No manual feature entry needed — every model input is auto-computed from the
+bundled historical panel as of the latest available data week.
 """
 
 import os
-import joblib
 import numpy as np
 import pandas as pd
 import streamlit as st
 import plotly.graph_objects as go
 import plotly.express as px
+import joblib
+from sklearn.metrics import roc_auc_score, average_precision_score, precision_score, recall_score
 
-from model_def import WeightedEnsemble  # needed so joblib can unpickle the ensemble model
-from sklearn.metrics import roc_auc_score, average_precision_score
 import retrain_pipeline as rp
 
-st.set_page_config(
-    page_title="TPDDL Breaker Risk Assessment",
-    page_icon="⚡",
-    layout="wide",
-    initial_sidebar_state="collapsed",
-)
+st.set_page_config(page_title="TPDDL Breaker Risk Assessment", page_icon="⚡", layout="wide")
+import sys
+import pandas as pd
+import sklearn
+import joblib
+
+print("=" * 60)
+print("Python Executable :", sys.executable)
+print("Python Version    :", sys.version)
+print("Pandas            :", pd.__version__)
+print("Scikit-learn      :", sklearn.__version__)
+print("Joblib            :", joblib.__version__)
+print("=" * 60)
 
 BASE = os.path.dirname(__file__)
 BUNDLE_PATH = os.path.join(BASE, "model_bundle_breaker.joblib")
-FAULT_LOOKUP_PATH = os.path.join(BASE, "fault_category_lookup.csv")
-HIST_EVENTS_PATH = os.path.join(BASE, "historical_raw_events.csv")
+FAULT_EVENTS_PATH = os.path.join(BASE, "fault_events.csv")
 
 # =====================================================================================
-# LOAD MODEL BUNDLE
+# STYLING (unchanged from the previous version)
+# =====================================================================================
+PRIMARY = "#1a4d8f"
+ACCENT = "#e8871e"
+SUBTEXT = "#6b7280"
+RISK_COLORS = {"Low": "#22c55e", "Moderate": "#eab308", "High": "#f97316", "Critical": "#ef4444"}
+
+st.markdown(f"""
+<style>
+.card {{
+    background: #f8f9fb; border-radius: 10px; padding: 18px 22px; margin-bottom: 14px;
+    border: 1px solid #e5e7eb;
+}}
+.metric-chip {{
+    background: white; border-radius: 10px; padding: 14px 16px; text-align: center;
+    border: 1px solid #e5e7eb; height: 100%;
+}}
+.metric-chip .val {{ font-size: 1.5rem; font-weight: 700; color: {PRIMARY}; }}
+.metric-chip .lbl {{ font-size: 0.72rem; color: {SUBTEXT}; text-transform: uppercase; letter-spacing: 0.03em; margin-top: 2px; }}
+.header-banner {{
+    background: linear-gradient(135deg, {PRIMARY}, #0d3266); border-radius: 14px; padding: 26px 30px;
+    color: white; margin-bottom: 10px;
+}}
+.header-banner h1 {{ margin: 0; font-size: 1.6rem; }}
+.header-banner p {{ margin: 6px 0 0 0; opacity: 0.85; font-size: 0.92rem; }}
+</style>
+""", unsafe_allow_html=True)
+
+# =====================================================================================
+# LOAD THE REAL BUNDLE
 # =====================================================================================
 @st.cache_resource
 def load_bundle():
@@ -60,119 +90,110 @@ MODEL = BUNDLE["model"]
 FEATURE_COLS = BUNDLE["feature_cols"]
 DEFAULT_THRESHOLD = BUNDLE["threshold"]
 METRICS = BUNDLE["metrics"]
-PANEL_LATEST = BUNDLE["panel_latest"].copy()
 FULL_PANEL = BUNDLE["full_panel"].copy()
-ROSTER = BUNDLE["panel_roster"].copy()
+MODEL_DF = BUNDLE["model_df"].copy()
+GRID_TO_ROSTER = BUNDLE["grid_to_roster"].copy()
+SUBSTATION_MAPPING = BUNDLE["substation_mapping"].copy()
+BREAKER_MAPPING = BUNDLE["breaker_mapping"].copy()
+ROSTER_BREAKERS = BUNDLE["roster_breakers"].copy()
 TOPK_TABLE = BUNDLE["topk_table"].copy()
 
-LATEST_WEEK = PANEL_LATEST["WEEK"].max()
+LATEST_WEEK = FULL_PANEL["WEEK_START"].max()
+
+
+@st.cache_data
+def load_fault_events():
+    if not os.path.exists(FAULT_EVENTS_PATH):
+        return pd.DataFrame(columns=["SUBSTATION_NAME", "EQUIPMENT", "FROM DT", "FAULT_CAT_FINAL"])
+    return pd.read_csv(FAULT_EVENTS_PATH)
+
+FAULT_EVENTS = load_fault_events()
+
 
 # =====================================================================================
-# LOAD FAULT-CATEGORY LOOKUP (historical reason breakdown, for the pie chart on Tab 2)
+# SCORING — every MAPPED substation's grid, as of the latest available week
 # =====================================================================================
 @st.cache_data
-def load_fault_lookup():
-    if not os.path.exists(FAULT_LOOKUP_PATH):
-        return pd.DataFrame(columns=["LEVEL", "KEY", "FAULT_CATEGORY", "COUNT"])
-    return pd.read_csv(FAULT_LOOKUP_PATH)
-
-FAULT_LOOKUP = load_fault_lookup()
-
-def get_fault_breakdown(breaker_id, substation_display, min_events=3):
-    """
-    Historical fault-category mix behind past BREAK DOWN trips, tiered so the
-    chart always has enough events to be meaningful:
-      1) this breaker specifically, if it has >= min_events matched events
-      2) else this substation (all its breakers combined)
-      3) else the system-wide mix across all matched trip events
-    Returns (level_label, dataframe[FAULT_CATEGORY, COUNT]) or (None, empty df).
-    """
-    if FAULT_LOOKUP.empty:
-        return None, FAULT_LOOKUP
-
-    brk = FAULT_LOOKUP[(FAULT_LOOKUP["LEVEL"] == "breaker") & (FAULT_LOOKUP["KEY"] == breaker_id)]
-    if brk["COUNT"].sum() >= min_events:
-        return "this breaker", brk[["FAULT_CATEGORY", "COUNT"]]
-
-    sub = FAULT_LOOKUP[(FAULT_LOOKUP["LEVEL"] == "substation") & (FAULT_LOOKUP["KEY"] == substation_display)]
-    if not sub.empty:
-        return "this substation (all breakers, not enough breaker-level history)", sub[["FAULT_CATEGORY", "COUNT"]]
-
-    sysw = FAULT_LOOKUP[FAULT_LOOKUP["LEVEL"] == "system"]
-    if not sysw.empty:
-        return "system-wide (no matched fault history at this substation)", sysw[["FAULT_CATEGORY", "COUNT"]]
-
-    return None, FAULT_LOOKUP.iloc[0:0]
-
-# score every breaker as of the latest available week
-@st.cache_data
-def score_all(_n):
-    snap = PANEL_LATEST.copy()
+def score_latest():
+    snap = FULL_PANEL[FULL_PANEL["WEEK_START"] == LATEST_WEEK].copy()
+    for c in ["BREAKER_COUNT", "PCT_66KV", "N_COMPONENT_TYPES"]:
+        if c in snap.columns:
+            snap[c] = snap[c].fillna(snap[c].median())
+    snap["SEASON_AUTUMN"] = (snap["SEASON"] == "AUTUMN").astype(int)
+    snap["SEASON_SPRING"] = (snap["SEASON"] == "SPRING").astype(int)
     proba = MODEL.predict_proba(snap[FEATURE_COLS])[:, 1]
     snap["TRIP_PROBABILITY"] = proba
-    snap["RISK_LEVEL"] = pd.cut(
-        proba, bins=[-0.01, 0.10, 0.25, 0.45, 1.0],
-        labels=["Low", "Moderate", "High", "Critical"]
-    )
-    snap = snap.sort_values("TRIP_PROBABILITY", ascending=False).reset_index(drop=True)
-    snap["RISK_RANK"] = snap.index + 1
-    snap["RECOMMENDED_ACTION"] = np.select(
-        [snap["RISK_LEVEL"] == "Critical", snap["RISK_LEVEL"] == "High", snap["RISK_LEVEL"] == "Moderate"],
-        ["Immediate inspection recommended", "Schedule inspection within 2 weeks", "Monitor / include in routine round"],
-        default="Routine monitoring",
-    )
-    return snap
+    snap["RISK_LEVEL"] = pd.cut(proba, bins=[-0.01, 0.10, 0.25, 0.45, 1.0],
+                                 labels=["Low", "Moderate", "High", "Critical"])
+    return snap[["GRID_NORM", "TRIP_PROBABILITY", "RISK_LEVEL"]]
 
-SCORED = score_all(len(PANEL_LATEST))
+GRID_SCORES = score_latest()
+
+# Every substation the real mapping found a match for gets that grid's risk.
+SUBSTATION_RISK = SUBSTATION_MAPPING[SUBSTATION_MAPPING["MAPPED"]].merge(
+    GRID_SCORES, left_on="MATCHED_GRID_NORM", right_on="GRID_NORM", how="left"
+)
+SUBSTATION_RISK = SUBSTATION_RISK.dropna(subset=["TRIP_PROBABILITY"]).sort_values(
+    "TRIP_PROBABILITY", ascending=False
+).reset_index(drop=True)
+SUBSTATION_RISK["RANK"] = SUBSTATION_RISK.index + 1
+
+RECOMMENDED_ACTION = {
+    "Critical": "Immediate inspection recommended", "High": "Priority inspection this week",
+    "Moderate": "Schedule routine inspection", "Low": "Routine monitoring",
+}
+
+
+def get_substation_risk(substation_name):
+    row = SUBSTATION_RISK[SUBSTATION_RISK["SUBSTATION_NAME"] == substation_name]
+    if row.empty:
+        return None
+    return row.iloc[0]
+
+
+def get_fault_breakdown(substation_name):
+    return rp.fault_breakdown(substation_name, FAULT_EVENTS)
+
+
+# Full breaker list for the lookup dropdown — every installed breaker, not just the
+# ~23% with a matched trip history, joined to voltage from the deduplicated roster.
+@st.cache_data
+def build_breaker_list():
+    bm = BREAKER_MAPPING[["SUBSTATION_NAME", "FEEDER"]].copy()
+    volt = ROSTER_BREAKERS.drop_duplicates(subset=["SUBSTATION_NAME", "FEEDER"])[
+        ["SUBSTATION_NAME", "FEEDER", "VOLTAGE"]
+    ]
+    bm = bm.merge(volt, on=["SUBSTATION_NAME", "FEEDER"], how="left")
+    return bm
+
+BREAKER_LIST = build_breaker_list()
 
 # =====================================================================================
-# THEME
+# HEADER
 # =====================================================================================
-PRIMARY = "#0B5FA5"
-PRIMARY_DARK = "#0A4C86"
-ACCENT = "#F2790B"
-BG = "#F5F8FC"
-CARD = "#FFFFFF"
-BORDER = "#E6ECF4"
-TEXT = "#132540"
-SUBTEXT = "#64748B"
-RISK_COLORS = {"Low": "#1E9E64", "Moderate": "#F2A20B", "High": "#F2790B", "Critical": "#D93B3B"}
-
 st.markdown(f"""
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-    html, body, [class*="css"] {{ font-family: 'Inter', sans-serif; }}
-    .stApp {{ background: {BG}; }}
-    #MainMenu, header {{ visibility: hidden; }}
-    .block-container {{ padding-top: 1.5rem; max-width: 1200px; }}
-    .app-header {{
-        background: linear-gradient(120deg, {PRIMARY} 0%, {PRIMARY_DARK} 100%);
-        border-radius: 14px; padding: 22px 28px; color: white; margin-bottom: 20px;
-        display: flex; justify-content: space-between; align-items: center;
-    }}
-    .app-header h1 {{ margin: 0; font-size: 22px; font-weight: 700; }}
-    .app-header p {{ margin: 4px 0 0 0; font-size: 13px; opacity: 0.85; }}
-    .card {{ background: {CARD}; border: 1px solid {BORDER}; border-radius: 12px; padding: 18px 20px; margin-bottom: 14px; }}
-    .metric-chip {{ background: white; border: 1px solid {BORDER}; border-radius: 10px; padding: 10px 14px; text-align: center; }}
-    .metric-chip .val {{ font-size: 20px; font-weight: 700; color: {TEXT}; }}
-    .metric-chip .lbl {{ font-size: 11px; color: {SUBTEXT}; text-transform: uppercase; letter-spacing: 0.03em; }}
-    .badge {{ display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; color: white; }}
-    .stTabs [data-baseweb="tab-list"] {{ gap: 6px; }}
-    .stTabs [data-baseweb="tab"] {{ background: white; border-radius: 8px 8px 0 0; padding: 10px 18px; border: 1px solid {BORDER}; }}
-</style>
-""", unsafe_allow_html=True)
-
-st.markdown(f"""
-<div class="app-header">
-    <div>
-        <h1>⚡ TPDDL 33kV & Above Breaker Trip Risk Assessment</h1>
-        <p>Breaker/feeder-level prediction · {METRICS['n_breakers']} breakers across {METRICS['n_substations']} substations · data as of {LATEST_WEEK.strftime('%d %b %Y')}</p>
-    </div>
-    <div style="text-align:right; font-size:12px; opacity:0.85;">
-        Model: Weighted ensemble<br>4-week forward-looking risk
+<div class="header-banner">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+        <div>
+            <h1>⚡ TPDDL 33kV & Above Breaker Trip Risk Assessment</h1>
+            <p>Substation-level prediction (broadcast to every breaker at that substation) ·
+            {METRICS['n_substations']} substations, {METRICS['n_breakers']} breakers in roster ·
+            data as of {LATEST_WEEK.strftime('%d %b %Y')}</p>
+        </div>
+        <div style="text-align:right; font-size:0.85rem; opacity:0.9;">
+            Model: Calibrated Balanced Random Forest<br>4-week forward-looking risk
+        </div>
     </div>
 </div>
 """, unsafe_allow_html=True)
+
+st.info(
+    "**Every risk score on this page is substation-level, not breaker-specific.** "
+    "The model predicts the 4-week trip probability for a substation's grid as a whole. "
+    "Every breaker shown here inherits its substation's score — it is not an individual "
+    "prediction for that specific breaker.",
+    icon="ℹ️",
+)
 
 tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
     "📋 Risk Watchlist", "🔍 Substation → Breaker Lookup", "📈 Trends", "ℹ️ Model Info",
@@ -180,227 +201,232 @@ tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
 ])
 
 # =====================================================================================
-# TAB 1 — WATCHLIST
+# TAB 1 — WATCHLIST (substation-level ranking)
 # =====================================================================================
 with tab1:
-    c1, c2, c3 = st.columns([2, 2, 2])
+    st.markdown("Ranked by predicted 4-week trip probability — one row per substation "
+                "(every breaker at that substation shares this score).")
+
+    c1, c2, c3 = st.columns([1, 2, 2])
     with c1:
-        top_n = st.selectbox("Show top", [10, 20, 50], index=0)
+        top_n = st.selectbox("Show top", [10, 20, 50, "All"], index=0)
     with c2:
-        sub_filter = st.multiselect("Filter by substation (optional)", sorted(SCORED["SUBSTATION_DISPLAY"].unique()))
+        sub_filter = st.multiselect("Filter by substation (optional)", sorted(SUBSTATION_RISK["SUBSTATION_NAME"].unique()))
     with c3:
-        threshold = st.slider("Alert threshold", 0.0, 1.0, float(DEFAULT_THRESHOLD), 0.01)
+        alert_thr = st.slider("Alert threshold", 0.0, 1.0, float(DEFAULT_THRESHOLD), 0.01)
 
-    view = SCORED.copy()
+    view = SUBSTATION_RISK.copy()
     if sub_filter:
-        view = view[view["SUBSTATION_DISPLAY"].isin(sub_filter)]
-    view["FLAGGED"] = view["TRIP_PROBABILITY"] >= threshold
-    top = view.head(top_n)
+        view = view[view["SUBSTATION_NAME"].isin(sub_filter)]
 
-    m1, m2, m3, m4 = st.columns(4)
-    for col, val, lbl in zip(
-        [m1, m2, m3, m4],
-        [len(view), int(view["FLAGGED"].sum()), f"{view['TRIP_PROBABILITY'].max():.1%}", view.iloc[0]["SUBSTATION_DISPLAY"] if len(view) else "-"],
-        ["Breakers in view", "Flagged (≥ threshold)", "Highest risk score", "Highest-risk substation"],
-    ):
-        col.markdown(f'<div class="metric-chip"><div class="val">{val}</div><div class="lbl">{lbl}</div></div>', unsafe_allow_html=True)
+    k1, k2, k3, k4 = st.columns(4)
+    k1.markdown(f'<div class="metric-chip"><div class="val">{len(SUBSTATION_RISK)}</div><div class="lbl">Substations in view</div></div>', unsafe_allow_html=True)
+    k2.markdown(f'<div class="metric-chip"><div class="val">{(view["TRIP_PROBABILITY"]>=alert_thr).sum()}</div><div class="lbl">Flagged (&ge; threshold)</div></div>', unsafe_allow_html=True)
+    max_risk_str = f"{view['TRIP_PROBABILITY'].max():.1%}" if len(view) else "n/a"
+    k3.markdown(f'<div class="metric-chip"><div class="val">{max_risk_str}</div><div class="lbl">Highest risk score</div></div>', unsafe_allow_html=True)
+    k4.markdown(f'<div class="metric-chip"><div class="val">{view.iloc[0]["SUBSTATION_NAME"] if len(view) else "n/a"}</div><div class="lbl">Highest-risk substation</div></div>', unsafe_allow_html=True)
 
-    st.markdown("<br>", unsafe_allow_html=True)
-    fig = px.bar(
-        top.iloc[::-1], x="TRIP_PROBABILITY", y="FEEDER",
-        color="RISK_LEVEL", color_discrete_map=RISK_COLORS, orientation="h",
-        hover_data={"SUBSTATION_DISPLAY": True, "TRIP_PROBABILITY": ":.1%"},
-    )
-    fig.update_layout(height=max(320, 26 * len(top)), plot_bgcolor="white", paper_bgcolor="white",
-                       margin=dict(l=10, r=10, t=10, b=10), xaxis_tickformat=".0%",
-                       yaxis_title="", xaxis_title="4-week trip probability")
-    st.plotly_chart(fig, use_container_width=True)
-    display_cols = ["RISK_RANK", "SUBSTATION_DISPLAY", "FEEDER", "TRIP_PROBABILITY", "RISK_LEVEL", "RECOMMENDED_ACTION"]
-    table = top[display_cols].rename(columns={
-        "RISK_RANK": "Rank", "SUBSTATION_DISPLAY": "Substation", "FEEDER": "Breaker / Feeder",
-        "TRIP_PROBABILITY": "Trip Probability", "RISK_LEVEL": "Risk", "RECOMMENDED_ACTION": "Recommended Action"
-    }).copy()
-    table["Trip Probability"] = table["Trip Probability"] * 100
+    display_n = len(view) if top_n == "All" else min(int(top_n), len(view))
+    top_view = view.head(display_n).copy()
+
+    if len(top_view):
+        fig = go.Figure(go.Bar(
+            x=top_view["TRIP_PROBABILITY"][::-1], y=top_view["SUBSTATION_NAME"][::-1], orientation="h",
+            marker_color=[RISK_COLORS.get(r, PRIMARY) for r in top_view["RISK_LEVEL"][::-1]],
+        ))
+        fig.update_layout(height=max(300, 26 * len(top_view)), xaxis_title="4-week trip probability",
+                           xaxis_tickformat=".0%", margin=dict(l=10, r=10, t=10, b=10))
+        st.plotly_chart(fig, width='stretch')
+
+    table = top_view.copy()
+    table["Recommended Action"] = table["RISK_LEVEL"].map(RECOMMENDED_ACTION)
+    table["TRIP_PROBABILITY"] = table["TRIP_PROBABILITY"] * 100
+    table = table[["RANK", "SUBSTATION_NAME", "TRIP_PROBABILITY", "RISK_LEVEL", "Recommended Action"]]
+    table.columns = ["Rank", "Substation", "Trip Probability", "Risk", "Recommended Action"]
     st.dataframe(
-        table,
-        use_container_width=True, hide_index=True,
-        column_config={
-            "Trip Probability": st.column_config.NumberColumn(format="%.1f%%", help="4-week trip probability"),
-        },
+        table, width='stretch', hide_index=True,
+        column_config={"Trip Probability": st.column_config.NumberColumn(format="%.1f%%")},
     )
 
 # =====================================================================================
-# TAB 2 — CASCADING SUBSTATION -> BREAKER LOOKUP
+# TAB 2 — CASCADING SUBSTATION -> BREAKER LOOKUP (substation-level risk, broadcast)
 # =====================================================================================
 with tab2:
-    st.markdown("Select a substation, then the specific breaker/feeder — every option comes directly from the roster file.")
-    all_substations = sorted(ROSTER["SUBSTATION_DISPLAY"].unique())
-    lc1, lc2 = st.columns(2)
-    with lc1:
-        sel_sub = st.selectbox(f"1. Substation  ({len(all_substations)} total)", all_substations)
-    breakers_here = sorted(ROSTER.loc[ROSTER["SUBSTATION_DISPLAY"] == sel_sub, "FEEDER"].unique())
-    with lc2:
-        sel_feeder = st.selectbox(f"2. Breaker / Feeder  ({len(breakers_here)} at this substation)", breakers_here)
+    st.markdown("Select a substation, then the specific breaker/feeder — every option comes "
+                "directly from the roster file. The risk shown is for the **substation**, "
+                "not that individual breaker (see the note above).")
 
-    row = SCORED[(SCORED["SUBSTATION_DISPLAY"] == sel_sub) & (SCORED["FEEDER"] == sel_feeder)]
-    if row.empty:
-        st.warning("This breaker has no scoreable history in the current panel window.")
+    all_substations = sorted(BREAKER_LIST["SUBSTATION_NAME"].unique())
+    c1, c2 = st.columns(2)
+    with c1:
+        sub_choice = st.selectbox(f"1. Substation ({len(all_substations)} total)", all_substations)
+    feeders = sorted(BREAKER_LIST.loc[BREAKER_LIST["SUBSTATION_NAME"] == sub_choice, "FEEDER"].unique())
+    with c2:
+        feeder_choice = st.selectbox(f"2. Breaker / Feeder ({len(feeders)} at this substation)", feeders)
+
+    row = BREAKER_LIST[(BREAKER_LIST["SUBSTATION_NAME"] == sub_choice) & (BREAKER_LIST["FEEDER"] == feeder_choice)].iloc[0]
+    risk = get_substation_risk(sub_choice)
+
+    if risk is None:
+        st.warning(
+            f"⚠️ No historical trip data could be matched to **{sub_choice}** yet, so no prediction "
+            f"is available for it. This substation's real name doesn't have a confident match in the "
+            f"historical trip logs — it may use a different name there, or may genuinely have no "
+            f"recorded breakdowns in the data period ({METRICS['data_min_week']} to {METRICS['data_max_week']})."
+        )
     else:
-        row = row.iloc[0]
-        proba = row["TRIP_PROBABILITY"]
-        gc1, gc2 = st.columns([1, 2])
-        with gc1:
+        g1, g2 = st.columns([1, 2])
+        with g1:
+            proba = risk["TRIP_PROBABILITY"]
             fig = go.Figure(go.Indicator(
                 mode="gauge+number", value=proba * 100,
-                number={"suffix": "%", "font": {"size": 36}},
-                gauge={
-                    "axis": {"range": [0, 100]},
-                    "bar": {"color": RISK_COLORS[str(row["RISK_LEVEL"])]},
-                    "steps": [
-                        {"range": [0, 10], "color": "#E8F5EE"},
-                        {"range": [10, 25], "color": "#FDF3DC"},
-                        {"range": [25, 45], "color": "#FDE7D6"},
-                        {"range": [45, 100], "color": "#FBDEDE"},
-                    ],
-                    "threshold": {"line": {"color": "black", "width": 3}, "value": DEFAULT_THRESHOLD * 100},
-                },
-                title={"text": "4-week trip probability"},
+                number={"suffix": "%", "font": {"size": 40}},
+                gauge={"axis": {"range": [0, 100]}, "bar": {"color": RISK_COLORS.get(risk["RISK_LEVEL"], PRIMARY)},
+                       "steps": [{"range": [0, 10], "color": "#dcfce7"}, {"range": [10, 25], "color": "#fef9c3"},
+                                 {"range": [25, 45], "color": "#ffedd5"}, {"range": [45, 100], "color": "#fee2e2"}]},
             ))
-            fig.update_layout(height=260, margin=dict(l=20, r=20, t=50, b=10))
-            st.plotly_chart(fig, use_container_width=True)
-        with gc2:
+            fig.update_layout(height=260, margin=dict(l=20, r=20, t=10, b=10))
+            st.plotly_chart(fig, width='stretch')
+        with g2:
             st.markdown(f"""
             <div class="card">
-                <span class="badge" style="background:{RISK_COLORS[str(row['RISK_LEVEL'])]}">{row['RISK_LEVEL']} risk</span>
-                &nbsp; Rank <b>{int(row['RISK_RANK'])}</b> of {len(SCORED)} breakers system-wide<br><br>
-                <b>Substation:</b> {row['SUBSTATION_DISPLAY']}<br>
-                <b>Breaker / Feeder:</b> {row['FEEDER']}<br>
-                <b>Voltage:</b> {row['VOLTAGE']:.0f} kV<br>
-                <b>Recommended action:</b> {row['RECOMMENDED_ACTION']}
+            <span style="background:{RISK_COLORS.get(risk['RISK_LEVEL'], PRIMARY)}; color:white; padding:3px 10px;
+            border-radius:12px; font-size:0.8rem; font-weight:600;">{risk['RISK_LEVEL']} risk (substation-level)</span>
+            &nbsp; Rank <b>{int(risk['RANK'])}</b> of {len(SUBSTATION_RISK)} mapped substations<br><br>
+            <b>Substation:</b> {sub_choice}<br>
+            <b>Breaker / Feeder:</b> {feeder_choice}<br>
+            <b>Voltage:</b> {row['VOLTAGE'] if pd.notna(row['VOLTAGE']) else 'n/a'}<br>
+            <b>Recommended action:</b> {RECOMMENDED_ACTION.get(risk['RISK_LEVEL'], '')}<br><br>
+            <i>This score reflects {sub_choice}'s grid as a whole for the next 4 weeks — it is the same
+            for every breaker at this substation, not specific to {feeder_choice}.</i>
             </div>
             """, unsafe_allow_html=True)
 
-        st.markdown("##### Why this score — underlying signals")
-        fcols = st.columns(4)
-        feat_display = {
-            "brk_trips_4wk": ("Trips, last 4 weeks (this breaker)", "{:.0f}"),
-            "brk_hist_trip_rate": ("Historical trip rate (this breaker)", "{:.3f}/wk"),
-            "brk_weeks_since_trip": ("Weeks since last trip (this breaker)", "{:.0f}"),
-            "sub_trips_4wk": ("Substation trips, last 4 weeks", "{:.0f}"),
-            "sub_trips_12wk": ("Substation trips, last 12 weeks", "{:.0f}"),
-            "brk_weeks_since_maint": ("Weeks since last maintenance (PTW)", "{:.0f}"),
-            "tmax": ("Seasonal max temperature", "{:.0f}°C"),
-            "rain_month_avg": ("Seasonal monthly rainfall", "{:.0f} mm"),
-        }
-        for i, (col, (lbl, fmt)) in enumerate(feat_display.items()):
-            with fcols[i % 4]:
-                st.markdown(f'<div class="metric-chip"><div class="val">{fmt.format(row[col])}</div><div class="lbl">{lbl}</div></div>', unsafe_allow_html=True)
-
-        st.markdown("##### Likely fault-category reasons (from historical BREAK DOWN trips)")
-        fault_level, fault_data = get_fault_breakdown(row["BREAKER_ID"], row["SUBSTATION_DISPLAY"])
+        st.markdown("##### Likely fault-category reasons (from historical BREAK DOWN trips at this substation)")
+        fault_level, fault_data = get_fault_breakdown(sub_choice)
         if fault_level is None or fault_data.empty:
             st.info("No matched historical fault-category records are available to build this breakdown yet.")
         else:
-            fault_data = fault_data.groupby("FAULT_CATEGORY", as_index=False)["COUNT"].sum().sort_values("COUNT", ascending=False)
+            fault_data = fault_data.sort_values("COUNT", ascending=False)
             TOP_N = 7
             if len(fault_data) > TOP_N:
                 head = fault_data.iloc[:TOP_N]
                 tail_sum = fault_data.iloc[TOP_N:]["COUNT"].sum()
-                fault_data = pd.concat([head, pd.DataFrame([{"FAULT_CATEGORY": "Other categories", "COUNT": tail_sum}])], ignore_index=True)
+                fault_data = pd.concat([head, pd.DataFrame([{"FAULT_CAT_FINAL": "Other categories", "COUNT": tail_sum}])], ignore_index=True)
             pc1, pc2 = st.columns([2, 1])
             with pc1:
                 fig_fault = px.pie(
-                    fault_data, names="FAULT_CATEGORY", values="COUNT", hole=0.35,
+                    fault_data, names="FAULT_CAT_FINAL", values="COUNT", hole=0.35,
                     color_discrete_sequence=px.colors.sequential.Blues_r[:len(fault_data)] + [SUBTEXT],
                 )
                 fig_fault.update_traces(textinfo="percent+label", textposition="outside")
                 fig_fault.update_layout(height=340, showlegend=False, margin=dict(l=10, r=10, t=10, b=10))
-                st.plotly_chart(fig_fault,use_container_width=True)
+                st.plotly_chart(fig_fault, width='stretch')
             with pc2:
                 st.markdown(f"""
                 <div class="card" style="font-size:13px; color:{SUBTEXT};">
                 Based on <b>{int(fault_data['COUNT'].sum())}</b> historical BREAK DOWN trip record(s), matched
                 to <b>{fault_level}</b>.<br><br>
-                This reflects the mix of causes seen <i>historically</i> — it is not a per-prediction
-                cause attribution from the model itself.
+                This reflects the mix of causes seen <i>historically</i> at this substation — it is not a
+                per-prediction cause attribution from the model itself.
                 </div>
                 """, unsafe_allow_html=True)
 
 # =====================================================================================
-# TAB 3 — TRENDS
+# TAB 3 — TRENDS (substation-level historical trip activity)
 # =====================================================================================
 with tab3:
-    st.markdown("Historical weekly trip activity, aggregated by substation.")
-    trend_sub = st.selectbox("Substation", sorted(FULL_PANEL["SUBSTATION_DISPLAY"].unique()), key="trend_sub")
-    sub_hist = FULL_PANEL[FULL_PANEL["SUBSTATION_DISPLAY"] == trend_sub].groupby("WEEK").agg(
-        TRIP_COUNT=("TRIP_COUNT", "sum"), N_BREAKERS=("BREAKER_ID", "nunique")
-    ).reset_index()
-    fig = px.bar(sub_hist, x="WEEK", y="TRIP_COUNT", labels={"WEEK": "Week", "TRIP_COUNT": "Trips (all breakers at substation)"})
-    fig.update_traces(marker_color=PRIMARY)
-    fig.update_layout(height=360, plot_bgcolor="white", paper_bgcolor="white", margin=dict(l=10, r=10, t=10, b=10))
-    st.plotly_chart(fig, use_container_width=True)
+    st.markdown("Historical weekly trip activity for a substation's grid, "
+                f"{METRICS['data_min_week']} to {METRICS['data_max_week']} (the real data period — nothing "
+                "extrapolated beyond this).")
 
-    st.markdown("##### Breaker-level trip counts at this substation (full history)")
-    breaker_hist = FULL_PANEL[FULL_PANEL["SUBSTATION_DISPLAY"] == trend_sub].groupby("FEEDER")["TRIP_COUNT"].sum().sort_values(ascending=False).reset_index()
-    breaker_hist.columns = ["Breaker / Feeder", "Total trips (history)"]
-    st.dataframe(breaker_hist, use_container_width=True, hide_index=True)
+    mapped_substations = sorted(SUBSTATION_MAPPING.loc[SUBSTATION_MAPPING["MAPPED"], "SUBSTATION_NAME"].unique())
+    trend_sub = st.selectbox("Substation", mapped_substations)
+
+    grid_norm = SUBSTATION_MAPPING.loc[SUBSTATION_MAPPING["SUBSTATION_NAME"] == trend_sub, "MATCHED_GRID_NORM"].iloc[0]
+    hist = FULL_PANEL[FULL_PANEL["GRID_NORM"] == grid_norm].sort_values("WEEK_START")
+
+    fig = go.Figure(go.Scatter(x=hist["WEEK_START"], y=hist["TRIPS_THIS_WEEK"], mode="lines",
+                                line=dict(color=PRIMARY, width=1.5)))
+    fig.update_layout(height=320, xaxis_title="Week", yaxis_title="Trips (this grid)",
+                       margin=dict(l=10, r=10, t=10, b=10))
+    st.plotly_chart(fig, width='stretch')
+
+    st.markdown(f"**Total historical trips at this substation:** {int(hist['TRIPS_THIS_WEEK'].sum())} "
+                f"over {len(hist)} weeks of data.")
+
+    st.markdown("##### Year-wise BREAK DOWN trips (system-wide, all substations)")
+    yw = METRICS["year_wise_bd_trips"]
+    cols = st.columns(len(yw))
+    for col, (yr, cnt) in zip(cols, yw.items()):
+        col.markdown(f'<div class="metric-chip"><div class="val">{cnt}</div><div class="lbl">{yr}</div></div>', unsafe_allow_html=True)
 
 # =====================================================================================
 # TAB 4 — MODEL INFO
 # =====================================================================================
 with tab4:
-    st.markdown("##### Validated performance (chronological hold-out test set, Jan-Jun 2026)")
-    mcols = st.columns(4)
-    perf = [
-        ("ROC-AUC", f"{METRICS['roc_auc']:.3f}"),
-        ("PR-AUC", f"{METRICS['pr_auc']:.3f}"),
-        ("Precision @ chosen threshold", f"{METRICS['precision_at_best_f1']:.1%}"),
-        ("Recall @ chosen threshold", f"{METRICS['recall_at_best_f1']:.1%}"),
-    ]
-    for col, (lbl, val) in zip(mcols, perf):
-        col.markdown(f'<div class="metric-chip"><div class="val">{val}</div><div class="lbl">{lbl}</div></div>', unsafe_allow_html=True)
+    st.markdown(f"**Validated performance** (chronological hold-out test set, "
+                f"{METRICS['val_cutoff']} to {METRICS['data_max_week']})")
 
-    mcols2 = st.columns(4)
-    perf2 = [
-        ("Top-1% watchlist lift", f"{TOPK_TABLE.loc[TOPK_TABLE['top_%']==1,'lift_vs_random'].values[0]:.1f}x"),
-        ("Top-10% watchlist capture", f"{TOPK_TABLE.loc[TOPK_TABLE['top_%']==10,'recall'].values[0]:.1%}"),
-        ("Substation mapping rate", f"{METRICS['substation_mapping_rate']:.1%}"),
-        ("Breaker mapping rate", f"{METRICS['breaker_mapping_rate']:.1%}"),
-    ]
-    for col, (lbl, val) in zip(mcols2, perf2):
-        col.markdown(f'<div class="metric-chip"><div class="val">{val}</div><div class="lbl">{lbl}</div></div>', unsafe_allow_html=True)
+    m1, m2, m3, m4 = st.columns(4)
+    m1.markdown(f'<div class="metric-chip"><div class="val">{METRICS["roc_auc"]:.3f}</div><div class="lbl">ROC-AUC</div></div>', unsafe_allow_html=True)
+    m2.markdown(f'<div class="metric-chip"><div class="val">{METRICS["pr_auc"]:.3f}</div><div class="lbl">PR-AUC</div></div>', unsafe_allow_html=True)
+    m3.markdown(f'<div class="metric-chip"><div class="val">{METRICS["precision_at_best_f1"]:.1%}</div><div class="lbl">Precision @ chosen threshold</div></div>', unsafe_allow_html=True)
+    m4.markdown(f'<div class="metric-chip"><div class="val">{METRICS["recall_at_best_f1"]:.1%}</div><div class="lbl">Recall @ chosen threshold</div></div>', unsafe_allow_html=True)
 
-    st.markdown("<br>", unsafe_allow_html=True)
+    m5, m6 = st.columns(2)
+    top1 = TOPK_TABLE[TOPK_TABLE["top_%"] == 1].iloc[0]
+    top10 = TOPK_TABLE[TOPK_TABLE["top_%"] == 10].iloc[0]
+    m5.markdown(f'<div class="metric-chip"><div class="val">{top1["lift_vs_random"]:.1f}x</div><div class="lbl">Top-1% watchlist lift</div></div>', unsafe_allow_html=True)
+    m6.markdown(f'<div class="metric-chip"><div class="val">{top10["recall"]:.1%}</div><div class="lbl">Top-10% watchlist capture</div></div>', unsafe_allow_html=True)
+
+    m7, m8 = st.columns(2)
+    m7.markdown(f'<div class="metric-chip"><div class="val">{METRICS["substation_mapping_rate"]:.1%}</div><div class="lbl">Substation mapping rate</div></div>', unsafe_allow_html=True)
+    m8.markdown(f'<div class="metric-chip"><div class="val">{METRICS["breaker_mapping_rate"]:.1%}</div><div class="lbl">Breaker mapping rate</div></div>', unsafe_allow_html=True)
+
     st.markdown(f"""
     <div class="card">
-    <b>What this model predicts:</b> for every individual 33kV/66kV breaker/feeder, the probability of an
-    unplanned breakdown (BD) trip in the <b>next 4 weeks</b>. Supply Failure events and planned/emergency
+    <b>What this model predicts:</b> for every substation's grid, the probability of an unplanned
+    breakdown (BD) trip in the <b>next 4 weeks</b>. Supply Failure events and planned/emergency
     shutdowns are excluded from the training label — only genuine breakdowns count.<br><br>
-    <b>Train period:</b> {METRICS['train_weeks']} &nbsp;|&nbsp; <b>Test period:</b> {METRICS['test_weeks']}<br>
-    <b>Test set size:</b> {METRICS['test_n']} breaker-weeks, {METRICS['test_positives']} actual trip events
-    (base rate {METRICS['test_positive_rate']:.2%})<br>
-    <b>Data cutoff:</b> {METRICS['data_cutoff']}<br><br>
-    <b>Honest read on precision/recall:</b> at breaker granularity the base trip rate is under 1-3% per
-    4-week window, so a single fixed classification threshold will always show modest precision/recall —
-    that's expected for a genuinely rare-event problem, not a sign of a weak model. The model's real value is
-    in <b>ranking</b>: the top 1% riskiest breaker-weeks capture roughly
-    {TOPK_TABLE.loc[TOPK_TABLE['top_%']==1,'lift_vs_random'].values[0]:.0f}x more real trips than picking at
-    random, and the top 10% capture {TOPK_TABLE.loc[TOPK_TABLE['top_%']==10,'recall'].values[0]:.0%} of all
-    actual trips. The Watchlist tab is the recommended way to use this model operationally.
+    <b>Model:</b> {METRICS['model_name']}<br>
+    <b>Train period:</b> up to {METRICS['train_cutoff']} ({METRICS['train_shape'][0]} rows,
+    positive rate {METRICS['train_positive_rate']:.1%}) |
+    <b>Validation:</b> {METRICS['train_cutoff']} to {METRICS['val_cutoff']}
+    ({METRICS['val_shape'][0]} rows, positive rate {METRICS['val_positive_rate']:.1%}) |
+    <b>Test:</b> after {METRICS['val_cutoff']} ({METRICS['test_shape'][0]} rows,
+    positive rate {METRICS['test_positive_rate']:.1%})<br>
+    <b>Data period:</b> {METRICS['data_min_week']} to {METRICS['data_max_week']}<br>
+    <b>Decision threshold:</b> {METRICS['threshold']:.3f} (chosen on the validation set)<br><br>
+    <b>Honest read on precision/recall:</b> at grid-week granularity the base trip rate is under
+    15% per 4-week window, so a single fixed classification threshold will always show modest
+    precision/recall for the positive class — that's expected for a genuinely imbalanced problem,
+    not a sign of a weak model. Accuracy is deliberately not shown here: with this base rate, a
+    model that always predicts "no trip" would already score 85%+ accuracy while being useless —
+    it's a misleading number for this problem. The model's real value is in <b>ranking</b>: the
+    top-1% riskiest substation-weeks capture {top1['lift_vs_random']:.1f}x more real trips than
+    picking at random, and the top-10% capture {top10['recall']:.1%} of all actual trips. The
+    Watchlist tab is the recommended way to use this model operationally.
     </div>
     """, unsafe_allow_html=True)
 
+    st.markdown("##### Confusion matrix (test set, at the chosen threshold)")
+    cm = METRICS["confusion_matrix"]
+    cm_fig = go.Figure(data=go.Heatmap(
+        z=[[cm[1][1], cm[1][0]], [cm[0][1], cm[0][0]]],
+        x=["Actual: Trip", "Actual: No trip"], y=["Predicted: Flagged", "Predicted: Not flagged"],
+        text=[[cm[1][1], cm[1][0]], [cm[0][1], cm[0][0]]], texttemplate="%{text}", colorscale="Blues", showscale=False,
+    ))
+    cm_fig.update_layout(height=280, margin=dict(l=10, r=10, t=10, b=10))
+    st.plotly_chart(cm_fig, width='stretch')
+
     st.markdown("##### Top-K watchlist capture table (test set)")
-    topk_display = TOPK_TABLE.rename(columns={
-        "top_%": "Top %", "breaker_weeks_flagged": "Breaker-weeks flagged",
-        "trips_captured": "Trips captured", "precision": "Precision",
-        "recall": "Recall (capture rate)", "lift_vs_random": "Lift vs random"
-    }).copy()
-    topk_display["Precision"] = topk_display["Precision"] * 100
-    topk_display["Recall (capture rate)"] = topk_display["Recall (capture rate)"] * 100
+    topk_display = TOPK_TABLE.copy()
+    topk_display["precision"] = topk_display["precision"] * 100
+    topk_display["recall"] = topk_display["recall"] * 100
+    topk_display.columns = ["Top %", "Grid-weeks flagged", "Trips captured", "Precision", "Recall (capture rate)", "Lift vs random"]
     st.dataframe(
-        topk_display,
-        use_container_width=True, hide_index=True,
+        topk_display, width='stretch', hide_index=True,
         column_config={
             "Precision": st.column_config.NumberColumn(format="%.1f%%"),
             "Recall (capture rate)": st.column_config.NumberColumn(format="%.1f%%"),
@@ -418,12 +444,13 @@ with tab5:
     st.markdown("""
     <div class="card">
     Upload new trip-history data (Excel or CSV) to extend the model beyond its current
-    data cutoff and retrain it — no notebook required.
+    data cutoff and retrain it — no notebook required. This uses the exact same
+    grid-level feature engineering and model as the real notebook.
     </div>
     """, unsafe_allow_html=True)
 
     with st.expander("📋 Required columns", expanded=False):
-        st.markdown("""
+        st.markdown(f"""
         **Mandatory** — the file is rejected without these:
         - `GRID` — substation/grid name (also accepted: `Grid/Line Name`, `Substation`)
         - `EQUIPMENT` — breaker/feeder name (also accepted: `Feeder`, `Breaker`)
@@ -433,14 +460,13 @@ with tab5:
         - `Outage Type` / `TYPE` — keeps only genuine breakdown (BD) rows; if missing,
           every uploaded row is assumed to already be a genuine breakdown.
         - `Fault sub category` / `Fault Main Category` / `Fault Category` — feeds the
-          fault-category pie chart (most granular column wins if more than one is present).
-        - `KV` — cross-check only; voltage always comes from the roster.
+          fault-category pie chart.
 
-        Planned-maintenance (PTW) data isn't accepted here yet — newly added weeks get
-        zero recorded maintenance events. New rows must fall **after** the current data
-        cutoff ({latest}) — rows for already-covered weeks are detected and skipped
-        automatically to avoid double-counting.
-        """.format(latest=LATEST_WEEK.strftime('%d %b %Y')))
+        New rows must fall **after** the current data cutoff ({LATEST_WEEK.strftime('%d %b %Y')}) —
+        rows for already-covered weeks are detected and skipped automatically. GRID names
+        must match an existing grid in the model (normalized the same way as the original
+        pipeline) — brand-new grids that have never appeared before aren't auto-added yet.
+        """)
 
     if "last_retrain_report" in st.session_state:
         rep = st.session_state["last_retrain_report"]
@@ -460,18 +486,13 @@ with tab5:
 
     uploaded_files = st.file_uploader(
         "Upload new trip-history file(s)", type=["xlsx", "csv"], accept_multiple_files=True,
-        help="e.g. April-July 2026 trip records"
     )
 
     if uploaded_files:
-        raw_frames = []
-        read_errors = []
+        raw_frames, read_errors = [], []
         for f in uploaded_files:
             try:
-                if f.name.lower().endswith(".csv"):
-                    raw_frames.append(pd.read_csv(f))
-                else:
-                    raw_frames.append(pd.read_excel(f))
+                raw_frames.append(pd.read_csv(f) if f.name.lower().endswith(".csv") else pd.read_excel(f))
             except Exception as e:
                 read_errors.append(f"{f.name}: {e}")
         for e in read_errors:
@@ -480,78 +501,75 @@ with tab5:
         if raw_frames:
             raw_df = pd.concat(raw_frames, ignore_index=True, sort=False)
             st.markdown(f"##### Preview ({len(raw_df)} row(s) read from {len(raw_frames)} file(s))")
-            st.dataframe(raw_df.head(20), use_container_width=True)
+            st.dataframe(raw_df.head(20), width='stretch')
 
             ok, messages, cleaned = rp.validate_upload(raw_df)
             st.markdown("##### Validation")
             for m in messages:
-                if m.startswith("❌"):
-                    st.error(m)
-                elif m.startswith("⚠️"):
-                    st.warning(m)
-                else:
-                    st.info(m)
+                (st.error if m.startswith("❌") else st.warning if m.startswith("⚠️") else st.info)(m)
 
             if ok:
                 dup_mask = cleaned.duplicated(subset=["GRID", "EQUIPMENT", "DATE"], keep="first")
                 n_dupes = int(dup_mask.sum())
                 cleaned_dedup = cleaned[~dup_mask].copy()
 
-                mapped, map_stats = rp.map_to_roster(cleaned_dedup, ROSTER)
-                new_only, n_skipped = rp.filter_to_new_weeks(mapped, FULL_PANEL["WEEK"].max())
-                n_new_breaker_matched = int(new_only["BREAKER_ID"].notna().sum())
+                known_grids = FULL_PANEL["GRID_NORM"].unique()
+                mapped, map_stats = rp.map_to_known_grids(cleaned_dedup, known_grids)
+                new_only, n_skipped = rp.filter_to_new_weeks(mapped, LATEST_WEEK)
+                n_new_matched = int(new_only["GRID_NORM"].isin(known_grids).sum())
 
                 st.markdown("##### Summary")
-                s1, s2, s3, s4 = st.columns(4)
+                s1, s2, s3 = st.columns(3)
                 s1.markdown(f'<div class="metric-chip"><div class="val">{n_dupes}</div><div class="lbl">Duplicate rows (within upload)</div></div>', unsafe_allow_html=True)
-                s2.markdown(f'<div class="metric-chip"><div class="val">{map_stats["substation_match_rate"]:.0%}</div><div class="lbl">Substation match rate</div></div>', unsafe_allow_html=True)
-                s3.markdown(f'<div class="metric-chip"><div class="val">{map_stats["breaker_match_rate"]:.0%}</div><div class="lbl">Breaker match rate</div></div>', unsafe_allow_html=True)
-                s4.markdown(f'<div class="metric-chip"><div class="val">{n_new_breaker_matched}</div><div class="lbl">New, breaker-matched trip(s) to add</div></div>', unsafe_allow_html=True)
+                s2.markdown(f'<div class="metric-chip"><div class="val">{map_stats["match_rate"]:.0%}</div><div class="lbl">Matched to a known grid</div></div>', unsafe_allow_html=True)
+                s3.markdown(f'<div class="metric-chip"><div class="val">{n_new_matched}</div><div class="lbl">New, matched trip(s) to add</div></div>', unsafe_allow_html=True)
+                if map_stats["new_grids"]:
+                    st.warning(f"⚠️ {len(map_stats['new_grids'])} grid name(s) in the upload don't match any existing "
+                               f"grid and will be skipped: {', '.join(map_stats['new_grids'][:10])}")
                 if len(cleaned_dedup):
-                    st.caption(f"Date range detected in upload: {cleaned_dedup['DATE'].min().date()} → {cleaned_dedup['DATE'].max().date()}. "
+                    st.caption(f"Date range detected: {cleaned_dedup['DATE'].min().date()} → {cleaned_dedup['DATE'].max().date()}. "
                                f"{n_skipped} row(s) fall within weeks already in the model and will be skipped.")
 
-                can_retrain = n_new_breaker_matched > 0
+                can_retrain = n_new_matched > 0
                 if not can_retrain:
-                    st.warning("Nothing new to retrain on yet — every matched row falls within a week the model already covers.")
+                    st.warning("Nothing new to retrain on yet.")
 
                 if st.button("🚀 Retrain Model", type="primary", disabled=not can_retrain):
                     progress = st.progress(0, text="Starting...")
                     log = list(messages)
                     log.append(f"🔁 Removed {n_dupes} duplicate row(s) within the upload.")
-                    log.append(f"📍 Mapped {map_stats['substation_matched']}/{map_stats['n_rows']} rows to a substation "
-                               f"({map_stats['substation_match_rate']:.1%}), {map_stats['breaker_matched']}/{map_stats['n_rows']} "
-                               f"to a specific breaker ({map_stats['breaker_match_rate']:.1%}).")
+                    log.append(f"📍 Matched {map_stats['matched']}/{map_stats['n_rows']} rows to a known grid ({map_stats['match_rate']:.1%}).")
                     if n_skipped:
-                        log.append(f"⚠️ Skipped {n_skipped} row(s) already covered by the current model "
-                                   f"(on or before {FULL_PANEL['WEEK'].max().date()}).")
+                        log.append(f"⚠️ Skipped {n_skipped} row(s) already covered by the current model.")
 
-                    progress.progress(20, text="Extending the weekly panel with new weeks...")
-                    panel_v2, n_new_weeks, n_trips_added = rp.extend_panel(FULL_PANEL, ROSTER, new_only)
+                    progress.progress(20, text="Extending the weekly grid panel with new weeks...")
+                    panel_v2, n_new_weeks, n_trips_added = rp.extend_panel(FULL_PANEL, GRID_TO_ROSTER, new_only)
                     log.append(f"🗓️ Extended the panel by {n_new_weeks} new week(s), adding {n_trips_added} new trip event(s).")
 
-                    progress.progress(45, text="Recomputing engineered features for the full merged panel...")
-                    panel_v2 = rp.compute_features(panel_v2)
-                    log.append("🧮 Recomputed all trailing-window and seasonal features for the full merged panel.")
+                    progress.progress(45, text="Recomputing engineered features...")
+                    panel_v2 = rp.compute_features(panel_v2, GRID_TO_ROSTER)
+                    log.append("🧮 Recomputed all trailing-window, seasonal, and roster features.")
 
                     progress.progress(65, text="Retraining the model (this can take a little while)...")
-                    model, new_metrics, topk_table, threshold = rp.train_model(
-                        panel_v2, FEATURE_COLS, BUNDLE["feature_cols_num"], BUNDLE["feature_cols_cat"]
-                    )
-                    new_metrics["substation_mapping_rate"] = METRICS.get("substation_mapping_rate")
-                    new_metrics["breaker_mapping_rate"] = METRICS.get("breaker_mapping_rate")
+                    model, new_metrics, topk_table, threshold = rp.train_model(panel_v2, FEATURE_COLS)
+                    new_metrics["n_substations"] = METRICS["n_substations"]
+                    new_metrics["n_breakers"] = METRICS["n_breakers"]
+                    new_metrics["substation_mapping_rate"] = METRICS["substation_mapping_rate"]
+                    new_metrics["breaker_mapping_rate"] = METRICS["breaker_mapping_rate"]
+                    new_metrics["year_wise_bd_trips"] = METRICS["year_wise_bd_trips"]
                     log.append(f"🤖 Retrained the model. New test ROC-AUC: {new_metrics['roc_auc']:.3f} "
                                f"(previous: {METRICS['roc_auc']:.3f}), PR-AUC: {new_metrics['pr_auc']:.3f} "
                                f"(previous: {METRICS['pr_auc']:.3f}).")
 
                     progress.progress(85, text="Saving the updated model bundle...")
-                    rp.save_bundle(BUNDLE_PATH, model, FEATURE_COLS, BUNDLE["feature_cols_num"],
-                                    BUNDLE["feature_cols_cat"], threshold, new_metrics, panel_v2, ROSTER, topk_table)
+                    rp.save_bundle(BUNDLE_PATH, model, FEATURE_COLS, threshold, new_metrics, panel_v2,
+                                    GRID_TO_ROSTER, SUBSTATION_MAPPING, BREAKER_MAPPING, ROSTER_BREAKERS,
+                                    FAULT_EVENTS, topk_table)
                     log.append("💾 Saved the updated model bundle (previous version backed up automatically).")
 
-                    progress.progress(95, text="Refreshing the fault-category lookup...")
-                    new_lookup = rp.rebuild_fault_lookup(HIST_EVENTS_PATH, ROSTER, new_mapped_df=mapped)
-                    new_lookup.to_csv(FAULT_LOOKUP_PATH, index=False)
+                    progress.progress(95, text="Refreshing the fault-category data...")
+                    new_fault_events = rp.rebuild_fault_events(FAULT_EVENTS, mapped, SUBSTATION_MAPPING)
+                    new_fault_events.to_csv(FAULT_EVENTS_PATH, index=False)
                     log.append("📊 Refreshed the fault-category lookup used by the pie chart.")
 
                     progress.progress(100, text="Done.")
@@ -570,95 +588,89 @@ with tab5:
 # =====================================================================================
 # TAB 6 — ACTUAL VS FORECAST
 # =====================================================================================
+GRID_TO_SUBSTATION = SUBSTATION_MAPPING[SUBSTATION_MAPPING["MAPPED"]][
+    ["SUBSTATION_NAME", "MATCHED_GRID_NORM"]
+].rename(columns={"MATCHED_GRID_NORM": "GRID_NORM"})
+
+
 @st.cache_data
-def build_avf_table(_n):
-    df = FULL_PANEL.dropna(subset=["future_trips_4wk"] + list(FEATURE_COLS)).copy()
+def build_avf_table():
+    df = MODEL_DF.dropna(subset=["TARGET_TRIP_4W"] + list(FEATURE_COLS)).copy()
     proba = MODEL.predict_proba(df[FEATURE_COLS])[:, 1]
     df["PREDICTED_PROB"] = proba
     df["PREDICTED_RISK"] = pd.cut(proba, bins=[-0.01, 0.10, 0.25, 0.45, 1.0],
                                    labels=["Low", "Moderate", "High", "Critical"])
     df["PREDICTED_FLAG"] = (proba >= DEFAULT_THRESHOLD).astype(int)
-    df["ACTUAL_FLAG"] = df["target"].astype(int)
+    df["ACTUAL_FLAG"] = df["TARGET_TRIP_4W"].astype(int)
     df["CORRECT"] = df["PREDICTED_FLAG"] == df["ACTUAL_FLAG"]
     df["OUTCOME"] = np.select(
         [(df.PREDICTED_FLAG == 1) & (df.ACTUAL_FLAG == 1),
          (df.PREDICTED_FLAG == 1) & (df.ACTUAL_FLAG == 0),
          (df.PREDICTED_FLAG == 0) & (df.ACTUAL_FLAG == 1)],
-        ["True Positive", "False Positive", "False Negative"],
-        default="True Negative",
+        ["True Positive", "False Positive", "False Negative"], default="True Negative",
     )
-    df["MONTH"] = df["WEEK"].dt.to_period("M").astype(str)
-    df["YEAR"] = df["WEEK"].dt.year
-
-    breaker_cause = {}
-    for bid, sub_name in df[["BREAKER_ID", "SUBSTATION_DISPLAY"]].drop_duplicates("BREAKER_ID").itertuples(index=False):
-        _, data = get_fault_breakdown(bid, sub_name)
-        if data is not None and not data.empty:
-            top = data.groupby("FAULT_CATEGORY")["COUNT"].sum().sort_values(ascending=False)
-            breaker_cause[bid] = top.index[0]
-        else:
-            breaker_cause[bid] = "Unknown"
-    df["LIKELY_CAUSE"] = df["BREAKER_ID"].map(breaker_cause)
+    df["MONTH"] = df["WEEK_START"].dt.to_period("M").astype(str)
+    train_cutoff, val_cutoff = pd.Timestamp(METRICS["train_cutoff"]), pd.Timestamp(METRICS["val_cutoff"])
+    df["SPLIT"] = np.select(
+        [df["WEEK_START"] <= train_cutoff, df["WEEK_START"] <= val_cutoff],
+        ["Train", "Validation"], default="Test (out-of-sample)",
+    )
+    df = df.merge(GRID_TO_SUBSTATION, on="GRID_NORM", how="left")
+    df["SUBSTATION_NAME"] = df["SUBSTATION_NAME"].fillna(df["GRID_NORM"])
     return df
 
+AVF = build_avf_table()
+
 with tab6:
-    st.markdown("""
+    st.markdown(f"""
     <div class="card">
-    Compares what the model would have predicted, week by week, against what actually
-    happened — using every historical breaker-week where the real 4-week-ahead outcome
-    is already known. <b>"Likely cause"</b> is this breaker's most common historical
-    fault category, not a per-event prediction — the model itself only predicts trip
-    <i>probability</i>, not a specific cause.
+    Compares what the model (fit on train + validation) predicted for the <b>test period —
+    {METRICS['val_cutoff']} to {METRICS['data_max_week']}</b> — against what actually happened,
+    the only period the model's predictions here are genuinely out-of-sample. Shown month by
+    month, and only up to {METRICS['data_max_week']}, the last week real trip data is available for
+    (the model has no real outcomes to compare against beyond that point).
     </div>
     """, unsafe_allow_html=True)
 
-    AVF = build_avf_table(len(FULL_PANEL))
-
-    fcol1, fcol2, fcol3, fcol4, fcol5 = st.columns(5)
-    years = sorted(AVF["YEAR"].unique(), reverse=True)
+    fcol1, fcol2, fcol3, fcol4 = st.columns(4)
     with fcol1:
-        year_f = st.selectbox("Year", ["All"] + [str(y) for y in years])
+        period_f = st.selectbox("Period", ["Test (out-of-sample, recommended)", "Validation", "Train", "All"], index=0)
     with fcol2:
-        subs_f = st.multiselect("Substation", sorted(AVF["SUBSTATION_DISPLAY"].unique()))
+        subs_f = st.multiselect("Substation", sorted(AVF["SUBSTATION_NAME"].unique()))
     with fcol3:
         risk_f = st.multiselect("Predicted risk level", ["Low", "Moderate", "High", "Critical"])
     with fcol4:
-        cause_f = st.multiselect("Likely cause", sorted(AVF["LIKELY_CAUSE"].unique()))
-    with fcol5:
         status_f = st.selectbox("Prediction status", ["All", "Correct", "Incorrect"])
 
-    view = AVF
-    if year_f != "All":
-        view = view[view["YEAR"] == int(year_f)]
+    view = AVF if period_f == "All" else AVF[AVF["SPLIT"] == period_f]
     if subs_f:
-        view = view[view["SUBSTATION_DISPLAY"].isin(subs_f)]
+        view = view[view["SUBSTATION_NAME"].isin(subs_f)]
     if risk_f:
         view = view[view["PREDICTED_RISK"].isin(risk_f)]
-    if cause_f:
-        view = view[view["LIKELY_CAUSE"].isin(cause_f)]
     if status_f == "Correct":
         view = view[view["CORRECT"]]
     elif status_f == "Incorrect":
         view = view[~view["CORRECT"]]
 
-    st.markdown(f"##### {len(view)} breaker-week(s) in view")
+    st.markdown(f"##### {len(view)} substation-week(s) in view")
 
     if len(view) == 0:
         st.info("No rows match these filters.")
     else:
-        m1, m2, m3, m4, m5, m6 = st.columns(6)
-        acc = view["CORRECT"].mean()
+        m1, m2, m3, m4, m5 = st.columns(5)
         prec = view.loc[view["PREDICTED_FLAG"] == 1, "ACTUAL_FLAG"].mean() if (view["PREDICTED_FLAG"] == 1).any() else float("nan")
         rec = view.loc[view["ACTUAL_FLAG"] == 1, "PREDICTED_FLAG"].mean() if (view["ACTUAL_FLAG"] == 1).any() else float("nan")
         f1 = (2 * prec * rec / (prec + rec)) if (prec == prec and rec == rec and (prec + rec) > 0) else float("nan")
         roc = roc_auc_score(view["ACTUAL_FLAG"], view["PREDICTED_PROB"]) if view["ACTUAL_FLAG"].nunique() > 1 else float("nan")
         pr_auc = average_precision_score(view["ACTUAL_FLAG"], view["PREDICTED_PROB"]) if view["ACTUAL_FLAG"].nunique() > 1 else float("nan")
-        for col, (lbl, val) in zip([m1, m2, m3, m4, m5, m6], [
-            ("Accuracy", f"{acc:.1%}"), ("Precision", f"{prec:.1%}" if prec == prec else "n/a"),
-            ("Recall", f"{rec:.1%}" if rec == rec else "n/a"), ("F1", f"{f1:.2f}" if f1 == f1 else "n/a"),
-            ("ROC-AUC", f"{roc:.3f}" if roc == roc else "n/a"), ("PR-AUC", f"{pr_auc:.3f}" if pr_auc == pr_auc else "n/a"),
+        for col, (lbl, val) in zip([m1, m2, m3, m4, m5], [
+            ("Precision", f"{prec:.1%}" if prec == prec else "n/a"), ("Recall", f"{rec:.1%}" if rec == rec else "n/a"),
+            ("F1", f"{f1:.2f}" if f1 == f1 else "n/a"), ("ROC-AUC", f"{roc:.3f}" if roc == roc else "n/a"),
+            ("PR-AUC", f"{pr_auc:.3f}" if pr_auc == pr_auc else "n/a"),
         ]):
             col.markdown(f'<div class="metric-chip"><div class="val">{val}</div><div class="lbl">{lbl}</div></div>', unsafe_allow_html=True)
+        st.caption("Accuracy is deliberately not shown — with a ~13-16% positive rate, a trivial "
+                   "\"always predict no trip\" model would score 85%+ accuracy while being useless.")
 
         cm_col, chart_col = st.columns([1, 2])
         with cm_col:
@@ -672,52 +684,29 @@ with tab6:
                 text=[[tp, fn], [fp, tn]], texttemplate="%{text}", colorscale="Blues", showscale=False,
             ))
             cm_fig.update_layout(height=280, margin=dict(l=10, r=10, t=10, b=10))
-            st.plotly_chart(cm_fig, use_container_width=True)
+            st.plotly_chart(cm_fig, width='stretch')
         with chart_col:
             st.markdown("###### Monthly actual vs predicted-positive counts")
             monthly = view.groupby("MONTH").agg(
-                actual_trips=("TRIP_COUNT", "sum"),
-                predicted_positive=("PREDICTED_FLAG", "sum"),
-                correct=("CORRECT", "sum"),
-                n=("CORRECT", "size"),
+                actual_trips=("ACTUAL_FLAG", "sum"), predicted_positive=("PREDICTED_FLAG", "sum"),
+                correct=("CORRECT", "sum"), n=("CORRECT", "size"),
             ).reset_index().sort_values("MONTH")
             fig_m = go.Figure()
-            fig_m.add_trace(go.Bar(x=monthly["MONTH"], y=monthly["actual_trips"], name="Actual trips", marker_color=RISK_COLORS["Critical"]))
-            fig_m.add_trace(go.Bar(x=monthly["MONTH"], y=monthly["predicted_positive"], name="Predicted-positive breaker-weeks", marker_color=PRIMARY))
+            fig_m.add_trace(go.Bar(x=monthly["MONTH"], y=monthly["actual_trips"], name="Actual (trip in next 4wk)", marker_color=RISK_COLORS["Critical"]))
+            fig_m.add_trace(go.Bar(x=monthly["MONTH"], y=monthly["predicted_positive"], name="Predicted-positive", marker_color=PRIMARY))
             fig_m.update_layout(barmode="group", height=280, margin=dict(l=10, r=10, t=10, b=10), legend=dict(orientation="h", y=1.15))
-            st.plotly_chart(fig_m, use_container_width=True)
+            st.plotly_chart(fig_m, width='stretch')
 
-        st.markdown("###### Reliability (predicted probability vs actual observed rate)")
-        view = view.copy()
-        if view["PREDICTED_PROB"].nunique() >= 3 and len(view) >= 20:
-            view["PROB_BIN"] = pd.qcut(view["PREDICTED_PROB"], q=min(10, view["PREDICTED_PROB"].nunique()), duplicates="drop")
-            calib = view.groupby("PROB_BIN", observed=True).agg(
-                mean_pred=("PREDICTED_PROB", "mean"), actual_rate=("ACTUAL_FLAG", "mean"), n=("ACTUAL_FLAG", "size")
-            ).reset_index()
-            fig_cal = go.Figure()
-            fig_cal.add_trace(go.Scatter(x=[0, calib["mean_pred"].max()], y=[0, calib["mean_pred"].max()],
-                                          mode="lines", line=dict(dash="dash", color=SUBTEXT), name="Perfect calibration"))
-            fig_cal.add_trace(go.Scatter(x=calib["mean_pred"], y=calib["actual_rate"], mode="markers+lines",
-                                          marker=dict(size=8, color=PRIMARY), name="Observed"))
-            fig_cal.update_layout(height=280, margin=dict(l=10, r=10, t=10, b=10),
-                                   xaxis_title="Mean predicted probability", yaxis_title="Actual observed trip rate")
-            st.plotly_chart(fig_cal, use_container_width=True)
-        else:
-            st.caption("Not enough varied data in this filtered view to draw a reliability curve.")
-
-        st.markdown("###### Detail (most recent first, capped at 500 rows for display)")
-        detail = view.sort_values("WEEK", ascending=False).head(500)[[
-            "WEEK", "SUBSTATION_DISPLAY", "FEEDER", "PREDICTED_PROB", "PREDICTED_RISK",
-            "LIKELY_CAUSE", "ACTUAL_FLAG", "OUTCOME",
+        st.markdown("###### Detail (most recent first, capped at 500 rows)")
+        detail = view.sort_values("WEEK_START", ascending=False).head(500)[[
+            "WEEK_START", "SUBSTATION_NAME", "PREDICTED_PROB", "PREDICTED_RISK", "ACTUAL_FLAG", "OUTCOME",
         ]].rename(columns={
-            "WEEK": "Week", "SUBSTATION_DISPLAY": "Substation", "FEEDER": "Breaker/Feeder",
-            "PREDICTED_PROB": "Predicted probability", "PREDICTED_RISK": "Predicted risk",
-            "LIKELY_CAUSE": "Likely cause (historical)", "ACTUAL_FLAG": "Actual trip in next 4wk?",
-            "OUTCOME": "Prediction outcome",
+            "WEEK_START": "Week", "SUBSTATION_NAME": "Substation", "PREDICTED_PROB": "Predicted probability",
+            "PREDICTED_RISK": "Predicted risk", "ACTUAL_FLAG": "Actual trip in next 4wk?", "OUTCOME": "Prediction outcome",
         })
         detail["Actual trip in next 4wk?"] = detail["Actual trip in next 4wk?"].map({1: "Yes", 0: "No"})
         detail["Predicted probability"] = detail["Predicted probability"] * 100
         st.dataframe(
-            detail,use_container_width=True, hide_index=True,
+            detail, width='stretch', hide_index=True,
             column_config={"Predicted probability": st.column_config.NumberColumn(format="%.1f%%")},
         )

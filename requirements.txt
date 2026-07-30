@@ -1,12 +1,7 @@
-# These match the fixed company environment this bundle was built and tested against.
-streamlit==1.58.0
-pandas==2.2.3
-numpy==2.3.5
-scikit-learn==1.7.2
-joblib==1.5.2
-plotly==6.3.0
-imbalanced-learn>=0.12
-# Pinned: pyarrow 25.x (an unpinned transitive dependency of Streamlit) caused a real
-# segfault while testing this update. If you hit a crash with no clear traceback,
-# this line is almost certainly why it's here.
-pyarrow==17.0.0
+streamlit
+pandas
+numpy
+scikit-learn
+joblib
+plotly
+imbalanced-learn
